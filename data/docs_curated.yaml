@@ -1,0 +1,79 @@
+# AtlasKV 活文档与外部链接导览（人工策展元数据）
+
+schema_version: 2
+
+docs:
+  - path: "example_docs/PLAN.md"
+    category: "spec"
+    audience: ["owner", "agent", "collaborator", "newcomer"]
+    status: "active"
+    track: "active"
+    order: 10
+    recommended_start: true
+    summary: "AtlasKV Stage 0 主规格文档：定义核心研究问题、三条正交机制轴、6 条系统契约不变量、CPU-First 四阶段路线图以及正式定名记录。"
+
+  - path: "example_docs/VISION.md"
+    category: "vision"
+    audience: ["newcomer", "collaborator", "owner"]
+    status: "active"
+    track: "active"
+    order: 20
+    recommended_start: true
+    summary: "研究愿景与五项工程能力支柱：阐述为何聚焦前缀调度、跨步记忆与独立验证，以及如何通过严格对照避免自欺欺人。"
+
+  - path: "example_docs/ISSUES.md"
+    category: "log"
+    audience: ["owner", "agent", "collaborator"]
+    status: "living"
+    track: "shared"
+    order: 30
+    recommended_start: true
+    summary: "问题与改进台账（`ISS-001`–`ISS-006`）：记录前缀失效、段间序号 collision、未验证写入与软预算收尾等工程根因及修复状态。"
+
+  - path: "TASKS.md"
+    category: "tracking"
+    audience: ["owner", "agent"]
+    status: "living"
+    track: "shared"
+    order: 40
+    recommended_start: false
+    summary: "实时准备度检查清单：记录调度核心、因子空间防作弊、遥测审计与待确认的 Pre-Live Gate。"
+
+  - path: "README.md"
+    category: "overview"
+    audience: ["newcomer", "collaborator", "agent"]
+    status: "active"
+    track: "shared"
+    order: 50
+    recommended_start: true
+    summary: "Template 仓库使用指南：包含 1 分钟本地启动、5 分钟定制新项目清单、嵌入已有仓库指引与 SSH/静态站点部署说明。"
+
+  - path: "DATA_CONTRACT.md"
+    category: "architecture"
+    audience: ["agent", "collaborator"]
+    status: "active"
+    track: "shared"
+    order: 60
+    recommended_start: false
+    summary: "Schema v2 数据契约参考：完整说明 `sync_data.py` 输出的 `board-data.json` 结构、双模式加载规范与静态打包约束。"
+
+external_links:
+  - id: "atlaskv-spec-online"
+    title: "AtlasKV 在线研究总纲 (示例外链)"
+    url: "https://example.com/atlaskv/spec"
+    kind: "doc"
+    status: "living"
+    order: 15
+    recommended_start: true
+    step_version: 42
+    mirrors: "example_docs/PLAN.md"
+    summary: "与仓库 `example_docs/PLAN.md` 同步的在线协作文档占位链接，展示外部文档关联与版本漂移检查能力。"
+
+  - id: "longhorizon-leaderboard"
+    title: "LongHorizon-Agent Bench 公开榜单 (示例外链)"
+    url: "https://example.com/longhorizon-bench/leaderboard"
+    kind: "benchmark"
+    status: "living"
+    order: 25
+    recommended_start: false
+    summary: "外部单配置参考基准榜单（2026-12-01 快照），用于在实验页展示公开能力对照标尺。"

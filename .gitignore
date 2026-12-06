@@ -1,0 +1,20 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build & local outputs
+dist/
+*.html.tmp
+/tmp/
+
+# OS / Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Project Hub</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 10h6v12H9zm8 0h6v5h-6zm0 7h6v5h-6z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
+        <a href="#overview" class="brand-link" data-nav="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span id="brand-name" class="brand-name">Project Hub</span>
+            <span id="brand-sub" class="brand-sub">Git-First Workspace</span>
+          </span>
+        </a>
+        <div class="brand-meta-row">
+          <span id="sidebar-phase-pill" class="phase-pill">Stage 0 · Active</span>
+          <span id="sidebar-mode-pill" class="mode-pill" hidden>离线单页</span>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav" aria-label="视图导航"></nav>
+
+      <div id="sidebar-footer" class="sidebar-footer">
+        <div class="sidebar-meta-line">
+          <span class="meta-label">Commit</span>
+          <code id="meta-commit" class="meta-mono">—</code>
+        </div>
+        <div class="sidebar-meta-line">
+          <span class="meta-label">Synced</span>
+          <span id="meta-synced" class="meta-mono">—</span>
+        </div>
+        <div id="meta-warnings-box" class="meta-warnings-box" hidden></div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="icon-btn mobile-only" type="button" aria-label="打开导航菜单" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="topbar-title" class="topbar-title">项目总览</h1>
+            <span id="topbar-subtitle" class="topbar-subtitle"></span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-search" class="search-trigger" type="button" title="全局搜索 (⌘K 或 /)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="search-trigger-text">搜索决策、实验、文档...</span>
+            <kbd class="kbd-chip">⌘K</kbd>
+          </button>
+
+          <button id="btn-present" class="btn btn-primary" type="button" title="进入全屏周会汇报模式 (快捷键 P)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span class="btn-label">周会汇报模式</span>
+            <kbd class="kbd-chip kbd-on-primary">P</kbd>
+          </button>
+
+          <button id="btn-copy-weekly-md" class="btn btn-secondary" type="button" title="复制最新周报 Markdown">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="btn-label-lg">复制周报 MD</span>
+          </button>
+
+          <button id="btn-sync" class="btn btn-secondary" type="button" title="重新解析仓库并刷新 board-data.json" hidden>
+            <svg class="sync-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span class="btn-label-lg">同步数据</span>
+          </button>
+
+          <button id="btn-theme" class="icon-btn" type="button" title="切换深色 / 浅色主题" aria-label="切换深色或浅色主题">
+            <svg id="icon-theme-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="icon-theme-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div class="loading-state">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <p>正在加载 Project Hub 数据…</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="search-modal-label" hidden>
+    <div class="modal-card search-modal-card">
+      <div class="search-input-bar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <label id="search-modal-label" class="sr-only" for="global-search-input">全局搜索</label>
+        <input id="global-search-input" class="global-search-input" type="text" placeholder="搜索 ADR、计划 cell、外部锚点、策略、根因、活文档、问题台账、想法、任务" autocomplete="off">
+        <kbd class="kbd-chip">Esc</kbd>
+      </div>
+      <div id="search-results" class="search-results" role="listbox"></div>
+      <div class="search-footer">
+        <span><kbd class="kbd-chip">↑</kbd> <kbd class="kbd-chip">↓</kbd> 选择</span>
+        <span><kbd class="kbd-chip">Enter</kbd> 跳转</span>
+        <span><kbd class="kbd-chip">Esc</kbd> 关闭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Generic Modal (YAML Drafts) -->
+  <div id="generic-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="generic-modal-title" hidden>
+    <div class="modal-card generic-modal-card">
+      <div class="modal-header">
+        <h2 id="generic-modal-title" class="modal-title"></h2>
+        <button id="generic-modal-close" class="icon-btn" type="button" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="generic-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Presentation Mode Overlay -->
+  <div id="presentation-overlay" class="presentation-overlay" role="dialog" aria-modal="true" aria-label="周会投屏汇报模式" hidden></div>
+
+  <!-- Shared Interactive SVG Chart Tooltip -->
+  <div id="hb-chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Ordered Classic Scripts (no ES modules; bundled in exact order by build_static.py) -->
+  <script src="js/utils.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/views/overview.js"></script>
+  <script src="js/views/roadmap.js"></script>
+  <script src="js/views/experiments.js"></script>
+  <script src="js/views/decisions.js"></script>
+  <script src="js/views/docs.js"></script>
+  <script src="js/views/ideas.js"></script>
+  <script src="js/views/weekly.js"></script>
+  <script src="js/presentation.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

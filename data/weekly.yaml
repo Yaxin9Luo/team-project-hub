@@ -1,0 +1,317 @@
+# AtlasKV 每周组会汇报（Weekly Digest + 6 页 Presentation Mode）
+
+schema_version: 2
+
+weeks:
+  - id: "2026-W49"
+    kind: "pivot"
+    milestone: "Stage 0 · Kernel Scheduling"
+    date: "2026-12-02"
+    week_start: "2026-11-26"
+    week_end: "2026-12-02"
+    title: "AtlasKV Stage 0 矩阵定稿：引入重启基线对照、三态验证门与双口径计量"
+    presenter: "atlas-team"
+    headline: "完成 Pilot 基座冻结与 Stage 0 核心调度器打磨：新增 `restarted_single` 对照将实验矩阵定稿为 9 组配置，打通三态 `verifier_gate` 溯源拦截（`ISS-003`）与双口径成本遥测（`ISS-004`），并完成外部基准锚点对照。"
+
+    kpis:
+      - id: "stage0-cells"
+        label: "Stage 0 计划配置"
+        value: "5 轴 / 9 cells"
+        detail: "7 组 OAT 主效应 + 2 组重启配对对照"
+        tone: "positive"
+      - id: "cache-hit"
+        label: "静态前缀缓存命中"
+        value: "96.4%–98.5%"
+        detail: "修复 `ISS-001` 后实现 `prefix_breaks = 0`"
+        tone: "positive"
+      - id: "anchor-cost"
+        label: "外部锚点花费"
+        value: "$42"
+        detail: "`Atlas-Anchor-32B` 跑完 6 题仅 $7/题，榜首 $528"
+        tone: "neutral"
+      - id: "issues-fixed"
+        label: "问题台账进度"
+        value: "4/6 已解或本地修"
+        detail: "2 fixed / 2 local_fix / 2 open (`ISS-005`, `ISS-006`)"
+        tone: "positive"
+      - id: "tasks-ready"
+        label: "清单完成度"
+        value: "11 / 13"
+        detail: "剩余 2 项均为 Pre-Live Gate 拍板项"
+        tone: "neutral"
+      - id: "gpu-needed"
+        label: "Stage 0 硬件需求"
+        value: "0 GPU"
+        detail: "本地 CPU 模拟先验证契约与防作弊"
+        tone: "positive"
+
+    completed_this_week:
+      - title: "Stage 0 因子空间与 9-Cell 矩阵定稿"
+        category: "experiment"
+        date: "2026-11-28"
+        detail: "建立 `example_docs/factor_space_active.json`（5 轴全因子 72），并把 `restarted_single` 正式纳入对照基线（`c5`, `c8`）。"
+        refs: ["example_docs/factor_space_active.json", "ADR-005"]
+      - title: "上线三态验证门与溯源签名（`ISS-003`）"
+        category: "architecture"
+        date: "2026-11-29"
+        detail: "所有进入 `ExperimentLedger` 的结论必须经过隔离裁判给出 `confirmed` 裁决及证据哈希。"
+        refs: ["example_docs/ISSUES.md", "ADR-006"]
+      - title: "补齐原始 + 缓存加权双口径遥测（`ISS-004`）"
+        category: "telemetry"
+        date: "2026-11-30"
+        detail: "适配器拆分输出 `cached_tokens`、`uncached_tokens` 与等效加权美元成本，避免成本结论失真。"
+        refs: ["example_docs/ISSUES.md", "ADR-007"]
+      - title: "对齐外部公开基准能力锚点"
+        category: "benchmark"
+        date: "2026-12-01"
+        detail: "录入 `LongHorizon-Agent Bench` 5 个参考模型与 6 题硬件需求，确认 1–2 卡可覆盖半数任务。"
+        refs: ["example_docs/PLAN.md", "https://example.com/longhorizon-bench/leaderboard"]
+
+    experiment_spotlight_batch_id: "foundation_prefix_v1_20261118"
+    spotlight_sweep_id: "atlaskv_stage0"
+    spotlight_anchor_ids:
+      - "atlas-anchor-32b-cli"
+      - "nova-pro-v2-planner"
+      - "apex-coder-70b-single"
+      - "flash-lite-32b-openloop"
+      - "orbit-mini-14b-restarted"
+    spotlight_notes:
+      - "严格区分三类数据：Stage 0 的 9 组配置为待跑计划；外部榜单为公开参考；Pilot 批次为冻结历史基线（`n=1`）。"
+      - "外部榜单显示 `Orbit-Mini-14B` 仅靠重启机制便拿到 24.65 分，验证了设置 `restarted_single` 基线的必要性。"
+
+    top_findings:
+      - id: "W49-F1"
+        title: "静态 L0 前缀决定长程实验的经济可行性"
+        evidence: "Pilot 实测移除动态时间戳后，缓存命中率从 18.2% 提升至 96.4%–98.5%，`prefix_breaks` 归零。"
+        implication: "后续所有机制实验必须把 L0 静态对齐作为硬性测试门禁（`CHK-01`）。"
+        strategies: ["cfg1-raw-loop", "cfg2-static-l0", "cfg3-chunked-kv"]
+        idea_refs: ["IDEA-001"]
+        tone: "positive"
+      - id: "W49-F2"
+        title: "必须区分「清理旧上下文」和「跨步结构化记忆」"
+        evidence: "外部参考 `Orbit-Mini-14B (Restarted-CLI)` 花费 $78 即取得 #8 排名，说明定期清窗口本身已有可观收益。"
+        implication: "Stage 0 新增 `c5-restarted-single` 与 `c8-restarted-sliding` 配对对照，精准拆分各自贡献。"
+        strategies: []
+        idea_refs: ["IDEA-003"]
+        tone: "neutral"
+      - id: "W49-F3"
+        title: "未门控的记忆写入会放大幻觉风险"
+        evidence: "Pilot 中 `cfg1`/`cfg2`/`cfg4` 均在 `M-04` 出现未证实结论提前写入账本的情况。"
+        implication: "只有三态裁判 `confirmed` 条目才能落盘到 `ExperimentLedger`（ADR-006）。"
+        strategies: ["cfg4-ledger-hook"]
+        idea_refs: ["IDEA-002"]
+        tone: "warning"
+
+    decisions_and_transfers:
+      - kind: "decision"
+        ref: "ADR-005"
+        title: "引入 `restarted_single` 公平对照"
+        status: "active"
+        note: "剥离上下文清理红利与调度分工收益。"
+      - kind: "decision"
+        ref: "ADR-006"
+        title: "三态独立验证门禁与账本溯源"
+        status: "accepted"
+        note: "阻断未验证结论跨段污染。"
+      - kind: "transfer"
+        ref: "ISS-005"
+        title: "并行沙箱独立目录 Staging 隔离"
+        status: "open"
+        note: "待完成压力测试后关闭。"
+      - kind: "transfer"
+        ref: "ISS-006"
+        title: "Soft-Budget 5% 余量优雅收尾"
+        status: "open"
+        note: "确保不丢失慢速配置分母。"
+
+    blockers_and_risks:
+      - title: "并行沙箱压力测试与软预算边界仍待收敛"
+        severity: "medium"
+        detail: "`ISS-005` 与 `ISS-006` 尚处于开放验证阶段，需在离线 E2E 套件中全部跑绿。"
+        mitigation: "本周优先补齐 `CHK-05` 与 `CHK-06` 自动化回归。"
+        owner: "atlas-team"
+      - title: "Stage 1 GPU 队列配额尚未最终排期"
+        severity: "medium"
+        detail: "真实训练/系统任务需要 1–2× A100/H100 节点。"
+        mitigation: "维持 CPU-First 节奏，先锁死所有契约与遥测口径。"
+        owner: "atlas-team"
+
+    discussion_topics:
+      - title: "Stage 0 `restarted_single` 重启触发阈值选定"
+        question: "在真实长程任务中，按固定 12 轮重启还是按 75% 上下文水位线重启作为主对照？"
+        options:
+          - "以 75% token 水位线为主对照（与 `c0` 对齐，推荐）"
+          - "固定 12 轮重启，保证段数完全一致"
+        idea_refs: ["IDEA-003"]
+        needs_owner_decision: true
+      - title: "Stage 1 首批 Canary 任务选择"
+        question: "首批单卡校准优先跑 `kv_compaction` 还是双卡 `storage_wal`？"
+        options:
+          - "先跑单卡 `kv_compaction` 与 `async_scheduler`，验证成本与稳定性（推荐）"
+          - "三题并发一次性校准"
+        idea_refs: ["IDEA-001"]
+        needs_owner_decision: true
+
+    next_week_plan:
+      - title: "跑通 Stage 0 全量 6 项离线验证检查（`CHK-01`–`CHK-06`）"
+        detail: "在 CPU 模拟运行器下验证 9 组配置遥测、三态门禁与软预算收尾。"
+        priority: "P0"
+        owner: "atlas-team"
+        idea_refs: ["IDEA-001", "IDEA-002"]
+        gate: false
+      - title: "关闭 `ISS-005` 与 `ISS-006` 并冻结 9-Cell 清单"
+        detail: "完成并发目录锁回归，提交 Gate 评审批准小规模 Canary 预算。"
+        priority: "P0"
+        owner: "atlas-team"
+        idea_refs: ["IDEA-004"]
+        gate: true
+
+    speaker_notes:
+      - slide_index: 1
+        title: "封面：AtlasKV Stage 0 矩阵定稿"
+        notes: "本周重点汇报三件事：Stage 0 计划矩阵扩展并定稿为 9 组；三态验证门与双口径遥测落地；外部公开基准锚点完成对照。"
+      - slide_index: 2
+        title: "本周关键推进：基座、门禁与遥测"
+        notes: "回顾静态 L0 前缀把缓存命中推到 96% 以上，同时修复了重启段间序号碰撞和未验证账本写入问题。"
+      - slide_index: 3
+        title: "三层证据隔离：9-Cell 计划、外部锚点与 Pilot 归档"
+        notes: "强调三块数据来源完全不同：上方是待跑计划，左下是他人公开榜单，右下是本地历史 `n=1` Pilot 基线，绝不混画。"
+      - slide_index: 4
+        title: "本周核心发现与研究启示"
+        notes: "重点说明为什么一定要加 `restarted_single` 对照：小模型靠清上下文重跑就能拿到不错分数，分工调度必须证明比它更强。"
+      - slide_index: 5
+        title: "关键决策与工程风险"
+        notes: "介绍 ADR-005 至 ADR-007 的边界，以及 `ISS-005`、`ISS-006` 两个收尾项。"
+      - slide_index: 6
+        title: "待拍板议题与下周 P0 计划"
+        notes: "请团队确认重启触发阈值与 Stage 1 首批单卡校准任务，通过 Gate 后即可申请 Canary 预算。"
+
+  - id: "2026-W48"
+    kind: "digest"
+    milestone: "Frozen Foundation"
+    date: "2026-11-20"
+    week_start: "2026-11-14"
+    week_end: "2026-11-20"
+    title: "Frozen Foundation · Pilot 四配置闭环与 98.5% 缓存命中实证"
+    presenter: "atlas-team"
+    headline: "完成 `kv-micro-v1` 四配置基线试跑，实证静态 L0 前缀可将 KV 缓存命中从 18.2% 提升至 98.5%，定位出 `RC-1`–`RC-3` 三项代码级根因，正式冻结基础基座。"
+
+    kpis:
+      - id: "w48-done"
+        label: "配置正常完成"
+        value: "4/4"
+        detail: "全部正常退出，无基础设施故障"
+        tone: "positive"
+      - id: "w48-cache"
+        label: "最高缓存命中"
+        value: "98.50%"
+        detail: "`cfg3-chunked-kv` 全程 `prefix_breaks = 0`"
+        tone: "positive"
+      - id: "w48-score"
+        label: "通过项区间"
+        value: "9–11 / 12"
+        detail: "定位出 3 项确定性根因"
+        tone: "neutral"
+      - id: "w48-tokens"
+        label: "输入 Token 降幅"
+        value: "-43%"
+        detail: "`cfg3` 相比 `cfg1` 减少 2.08M prompt tokens"
+        tone: "positive"
+      - id: "w48-rc"
+        label: "失分根因收敛"
+        value: "3 项"
+        detail: "时间戳失效、无门禁账本、空边界渲染"
+        tone: "neutral"
+      - id: "w48-adrs"
+        label: "沉淀 ADR"
+        value: "4 条"
+        detail: "ADR-001 至 ADR-004 归档"
+        tone: "neutral"
+
+    completed_this_week:
+      - title: "跑通 `foundation_prefix_v1` 四组配置"
+        category: "experiment"
+        date: "2026-11-18"
+        detail: "在 `kv-micro-v1` 上完成 4 组配置 248 次调用，验证遥测链路与静态报告生成。"
+        refs: ["example_docs/factor_space_baseline.json", "ADR-004"]
+      - title: "修复工具描述挥发性时间戳问题（`ISS-001`）"
+        category: "engineering"
+        date: "2026-11-15"
+        detail: "将易变时间戳移出系统前缀，缓存命中率由 18.2% 稳定至 96.4% 以上。"
+        refs: ["example_docs/ISSUES.md", "ADR-002"]
+
+    experiment_spotlight_batch_id: "foundation_prefix_v1_20261118"
+    spotlight_notes:
+      - "四组配置均为 `n=1` 探索基线，仅用来验证基础设施稳定性与缓存对齐效果。"
+
+    top_findings:
+      - id: "W48-F1"
+        title: "移除系统前缀时间戳直接消除 41 次缓存断裂"
+        evidence: "`cfg2-static-l0` 与 `cfg3-chunked-kv` 全程 `prefix_breaks = 0`，TTFT 中位数降低一半以上。"
+        implication: "静态 L0 契约固定为后续所有实验的默认前置条件。"
+        strategies: ["cfg1-raw-loop", "cfg2-static-l0"]
+        idea_refs: ["IDEA-001"]
+        tone: "positive"
+      - id: "W48-F2"
+        title: "缺少独立验证门禁会导致账本污染"
+        evidence: "`M-04` 校验显示执行体直接写账本容易遗漏隐藏回归用例。"
+        implication: "Stage 0 必须上线独立三态验证门禁。"
+        strategies: ["cfg4-ledger-hook"]
+        idea_refs: ["IDEA-002"]
+        tone: "warning"
+
+    decisions_and_transfers:
+      - kind: "decision"
+        ref: "ADR-002"
+        title: "冻结静态 L0 系统内核"
+        status: "accepted"
+        note: "保障跨轮前缀一致性。"
+      - kind: "transfer"
+        ref: "ISS-001"
+        title: "剔除系统头部易变时间戳"
+        status: "fixed"
+        note: "已在基础运行器落地。"
+
+    blockers_and_risks:
+      - title: "Pilot 微基准接近饱和，缺少跨步长程信号"
+        severity: "medium"
+        detail: "12 项微基准测试难以区分长期记忆策略的真实差距。"
+        mitigation: "冻结 Pilot 基座并转向 Stage 0 长程调度矩阵。"
+        owner: "atlas-team"
+
+    discussion_topics:
+      - title: "Pilot 冻结与 Stage 0 转向确认"
+        question: "是否停止在单步微基准上做重复 sweep，直接转向跨步记忆与验证门消融？"
+        options:
+          - "冻结 Pilot 基座，聚焦 Stage 0（推荐）"
+          - "在微基准上补跑 3 轮重复"
+        idea_refs: ["IDEA-005"]
+        needs_owner_decision: true
+
+    next_week_plan:
+      - title: "起草 Stage 0 五轴因子空间与重启对照设计"
+        detail: "引入 `restarted_single` 与三态 `verifier_gate` 架构。"
+        priority: "P0"
+        owner: "atlas-team"
+        idea_refs: ["IDEA-002", "IDEA-003"]
+        gate: false
+
+    speaker_notes:
+      - slide_index: 1
+        title: "封面：Pilot 基座与缓存实证"
+        notes: "介绍首轮 4 组配置成功跑通，静态前缀将缓存命中提升至 98.5%。"
+      - slide_index: 2
+        title: "本周完成：基座验证与前缀修复"
+        notes: "回顾移除系统时间戳后 `prefix_breaks` 归零。"
+      - slide_index: 3
+        title: "实验聚焦：Pilot 4 配置结果"
+        notes: "展示 Pareto 前沿与耗时拆解图，强调 `n=1` 仅作基线定标。"
+      - slide_index: 4
+        title: "核心发现：静态前缀与验证解耦"
+        notes: "解释为什么下一步必须建立独立验证门与重启对照。"
+      - slide_index: 5
+        title: "决策归档与风险边界"
+        notes: "总结 ADR-001 至 ADR-004 冻结规范。"
+      - slide_index: 6
+        title: "议题与下周切换至 Stage 0"
+        notes: "提请确认冻结 Pilot，全面进入 Stage 0 调度与门禁研发。"

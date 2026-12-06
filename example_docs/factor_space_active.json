@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "name": "atlaskv_stage0",
+  "axes": [
+    {
+      "name": "cache_policy",
+      "levels": ["none", "static_prefix", "chunked_kv_reuse"],
+      "default": "chunked_kv_reuse",
+      "description": "KV-cache prefix scheduling strategy: none disables prefix pinning; static_prefix freezes L0+tools; chunked_kv_reuse adds deterministic repo chunk alignment."
+    },
+    {
+      "name": "memory_strategy",
+      "levels": ["sliding_window", "structured_ledger"],
+      "default": "structured_ledger",
+      "description": "Cross-step state persistence: sliding_window drops older turns; structured_ledger maintains an append-only verified findings log injected at resets."
+    },
+    {
+      "name": "execution_topology",
+      "levels": ["single_loop", "restarted_single", "planner_verifier"],
+      "default": "planner_verifier",
+      "description": "Execution layout: single_loop runs continuously; restarted_single clears context every K turns while keeping disk ledger; planner_verifier pairs execution with an isolated verifier."
+    },
+    {
+      "name": "compaction_trigger",
+      "levels": ["fixed_turns", "token_watermark"],
+      "default": "token_watermark",
+      "description": "When context compaction or restart occurs: fixed_turns every 12 turns vs token_watermark at 75% context window."
+    },
+    {
+      "name": "stop_contract",
+      "levels": ["explicit_finish", "verifier_gate"],
+      "default": "verifier_gate",
+      "description": "Termination rule: explicit_finish exits when finish() is called; verifier_gate requires a three-state pass verdict before completion."
+    }
+  ],
+  "constraints": []
+}

@@ -1,0 +1,120 @@
+# AtlasKV 研究想法与假设池（Ideas & Discussions）
+
+schema_version: 2
+
+ideas:
+  - id: "IDEA-001"
+    title: "验证分块代码 KV 复用相对静态 L0 前缀的边际增益拐点"
+    phase: "Stage 0"
+    track: "active"
+    priority: "P0"
+    status: "ready"
+    proposer: "atlas-team"
+    updated: "2026-12-01"
+    tags: ["kv-cache", "chunking", "prefix-reuse"]
+    hypothesis: "当工作区只读参考文件超过 20k tokens 时，按 AST/文件块固定顺序拼接可比纯静态 L0 再降 35% 的未命中输入 token。"
+    design_sketch:
+      - "对比 `c0-kv-default` (`chunked_kv_reuse`) 与 `c2-cache-static` (`static_prefix`)。"
+      - "观测指标：`uncached_tokens`、中位 TTFT 与综合通过率。"
+    open_questions:
+      - "文件更新频率较高时，分块重排阈值设在多少轮最合适？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-12-01"
+        note: "Stage 0 模拟验证已就绪，待 Gate 确认后进入小规模 Canary 测量。"
+
+  - id: "IDEA-002"
+    title: "三态 `verifier_gate` 误杀率与返工成本监控"
+    phase: "Stage 0"
+    track: "active"
+    priority: "P0"
+    status: "discussing"
+    proposer: "atlas-team"
+    updated: "2026-12-02"
+    tags: ["verifier", "anti-gaming", "provenance"]
+    hypothesis: "过严的验证门虽然能拦住虚假提速，但也可能把有效优化判为 `inconclusive`，抬高 `rework_token_share`。"
+    design_sketch:
+      - "在 `c0-kv-default` 与 `c7-stop-explicit` 之间对比真阳性保留率与返工 token 占比。"
+      - "记录每次裁判给出的证据摘要长度与耗时。"
+    open_questions:
+      - "连续两次 `inconclusive` 后应升级人工复核还是自动放宽采样方差？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-12-02"
+        note: "已在 `atlaskv/verifier.py` 增加 `verifier_first_pass_approval_rate` 诊断字段。"
+
+  - id: "IDEA-003"
+    title: "Token 水位线压缩与固定 12 轮重启的墙钟时间 $T^*$ 对比"
+    phase: "Stage 1"
+    track: "active"
+    priority: "P1"
+    status: "consensus"
+    proposer: "atlas-team"
+    updated: "2026-11-30"
+    tags: ["compaction", "wall-time", "restarted-single"]
+    hypothesis: "75% 窗口水位线压缩比固定 12 轮触发更能适应工具输出长短不一的任务，延迟波动更小。"
+    design_sketch:
+      - "对比 `c0-kv-default` (`token_watermark`) 与 `c6-trigger-turns` (`fixed_turns`)。"
+    open_questions:
+      - "是否应为超长工具日志设置单次压缩前置截断？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-11-30"
+        note: "团队已达成共识，作为 Stage 0 核心单轴对比之一保留。"
+
+  - id: "IDEA-004"
+    title: "隔离临时目录 Staging 锁优化与 0-copy 克隆评估（`ISS-005`）"
+    phase: "Stage 0"
+    track: "platform"
+    priority: "P1"
+    status: "discussing"
+    proposer: "atlas-team"
+    updated: "2026-12-01"
+    tags: ["sandbox", "isolation", "concurrency"]
+    hypothesis: "在大型代码库上用 `git worktree` 或 APFS clonefile 替代整目录 `shutil.copytree` 可把每次并发沙箱初始化从秒级压到毫秒级。"
+    design_sketch:
+      - "抽象 `WorkspaceIsolation` 协议，在 macOS/Linux 上优先尝试 CoW 克隆，失败回退普通复制。"
+    open_questions:
+      - "Stage 1 容器环境是否稳定支持 overlayfs / worktree 隔离？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-12-01"
+        note: "先确保 Stage 0 基于 `TemporaryDirectory` 绝对正确，Stage 1 再切 `git worktree`。"
+
+  - id: "IDEA-005"
+    title: "补充 Pilot 遗留的 0-byte 空文件边界高亮单元测试（`RC-3`）"
+    phase: "Frozen Foundation"
+    track: "frozen"
+    priority: "P2"
+    status: "backlog"
+    proposer: "Pilot 复盘"
+    updated: "2026-11-20"
+    tags: ["ui", "edge-case", "foundation"]
+    hypothesis: "修复空分块索引越界即可消除 `M-10` 边界回归。"
+    design_sketch:
+      - "在前端预览器渲染空文件时返回 `[0, 0]` 哨兵范围。"
+    open_questions:
+      - "是否需要同步补齐二进制文件只读占位渲染？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-11-20"
+        note: "随 Pilot 基座冻结归入 backlog，不影响 Stage 0 主线。"
+
+  - id: "IDEA-006"
+    title: "探索工具输出截断策略对单步检索精确度的影响"
+    phase: "Frozen Foundation"
+    track: "frozen"
+    priority: "P2"
+    status: "backlog"
+    proposer: "Pilot 复盘"
+    updated: "2026-11-19"
+    tags: ["truncation", "tool-surface"]
+    hypothesis: "首尾保留（head+tail）截断比纯头部截断更能保留尾部报错堆栈。"
+    design_sketch:
+      - "固定 `head_tail` 策略为 16k 字符上限。"
+    open_questions:
+      - "超长堆栈是否需要结构化摘要折叠？"
+    discussions:
+      - author: "atlas-team"
+        date: "2026-11-19"
+        note: "已在默认配置中采用 `head_tail` 截断，子消融暂缓。"

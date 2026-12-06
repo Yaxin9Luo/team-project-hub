@@ -1,0 +1,3750 @@
+{
+  "meta": {
+    "schema_version": 2,
+    "generated_at": "2026-12-06T07:25:09+00:00",
+    "generator": "scripts/sync_data.py",
+    "repo_name": "team-project-hub",
+    "repo_mode": "standalone",
+    "repo_root": ".",
+    "git": {
+      "available": false,
+      "branch": null,
+      "commit": null,
+      "commit_short": null,
+      "changed_file_count": 0
+    },
+    "sources": {
+      "curated": [
+        "data/project.yaml",
+        "data/decisions.yaml",
+        "data/experiments.yaml",
+        "data/ideas.yaml",
+        "data/weekly.yaml",
+        "data/docs_curated.yaml"
+      ],
+      "live": [
+        "TASKS.md",
+        "example_docs/ISSUES.md",
+        "example_docs/PLAN.md",
+        "example_docs/factor_space_active.json",
+        "example_docs/factor_space_baseline.json",
+        "example_docs/harness_descriptor.json",
+        "example_docs/VISION.md",
+        "README.md",
+        "DATA_CONTRACT.md"
+      ]
+    },
+    "warnings": []
+  },
+  "project": {
+    "title": "AtlasKV · Adaptive KV-Cache & Context Scheduling",
+    "slug": "atlas-kv",
+    "brand_name": "AtlasKV",
+    "brand_subtitle": "adaptive-kv-scheduler",
+    "subtitle": "长程多步 Agent 的 KV 缓存调度与上下文管理：控制预算下的受控消融研究与项目总控看板",
+    "tagline": "同样的时间与 token 预算，如何用前缀缓存调度、结构化记忆和独立验证赢过常规单轮与定期重启？",
+    "mission": "在严格匹配原始 token、缓存加权成本与墙钟时间的条件下，拆解检验前缀缓存调度、跨步验证记忆与独立审查机制，回答多步系统什么时候真正胜过连续单 Agent 与定期重启单 Agent。",
+    "repo_name": "team-project-hub",
+    "owner": "atlas-team",
+    "updated": "2026-12-02",
+    "active_milestone": "Stage 0 · Kernel Scheduling",
+    "sources": {
+      "repo_root": ".",
+      "tasks_path": "TASKS.md",
+      "issue_log_path": "example_docs/ISSUES.md",
+      "plan_path": "example_docs/PLAN.md",
+      "factor_spaces": [
+        {
+          "path": "example_docs/factor_space_active.json",
+          "role": "active"
+        },
+        {
+          "path": "example_docs/factor_space_baseline.json",
+          "role": "frozen_baseline"
+        }
+      ],
+      "descriptor_path": "example_docs/harness_descriptor.json"
+    },
+    "current_focus": {
+      "phase": "Stage 0",
+      "phase_badge": "零 GPU 本地模拟与契约验证",
+      "headline": "AtlasKV 9 组零 GPU 对比设计定稿：引入定期重启基线与双口径成本审计",
+      "cells_summary": "6 组机制配置 + 1 组连续单 Agent + 2 组定期重启单 Agent（`restarted_single`）",
+      "summary": "完成 Stage 0 调度器与防作弊评测打磨：通过 `example_docs/factor_space_active.json` 组织 5 个正交因子轴，补齐 `restarted_single` 对照以剥离「清上下文红利」与「并行/分块调度收益」，并接入 `ISS-001`–`ISS-006` 遥测与沙箱隔离审计。",
+      "bullets": [
+        "研究痛点：长程编码与系统优化任务中，超过 70% 的提示词 token 来自重复读取稳定文件与历史轨迹。",
+        "三条公平基线：连续单 Agent（`single_loop`）、带账本定期重启单 Agent（`restarted_single`）以及独立重跑最优（Best-of-*k*）。",
+        "双口径计量：同时追踪原始 prompt/completion token 与缓存加权等效成本（`cached_read = 0.2×`），防止调参结论随定价权重翻转。",
+        "外部能力标尺：`LongHorizon-Agent Bench` 上轻量 32B 锚点总花费仅 $42（Composite 18.40），距离榜首 52.80 仍有清晰空间。"
+      ],
+      "next_gate": [
+        "确认 Stage 0 这 9 组对比配置清单与 `kv-micro-bench` 单配置难度校准口径，再放行任何付费模型调用。",
+        "落实 Stage 1 GPU 队列配额（1–2× A100/H100），启动外部基准单配置锚点校准。",
+        "评审并关闭 `ISS-005`（并行沙箱目录隔离）与 `ISS-006`（软预算收尾边界）。"
+      ]
+    },
+    "survey_highlights": {
+      "badge": "2026 前沿基线对齐",
+      "status_badge": "已完成归档",
+      "title": "为什么长程 Agent 必须把「前缀稳定性、重启基线、独立裁判」放在第一位？",
+      "subtitle": "结合近期长程编码与系统优化基准实践，沉淀出 Stage 0 的三项核心方法学纪律。",
+      "doc_path": "example_docs/VISION.md",
+      "external_url": "https://example.com/atlaskv/spec",
+      "external_label": "在线研究总纲 v42",
+      "cards": [
+        {
+          "eyebrow": "缓存工程 · Prefix Alignment",
+          "title": "静态 L0 内核可把 KV 缓存命中稳定到 96% 以上",
+          "detail": "工具定义与系统前缀只要保持逐字节不变（`ISS-001`），多轮长程对话的边缘输入成本可压缩一个数量级。"
+        },
+        {
+          "eyebrow": "严格对照 · Restarted Baseline",
+          "title": "清上下文重开往往就能赢过复杂工作流",
+          "detail": "如果单 Agent 每 12 轮清空对话并读取磁盘账本就能达到相近得分，高通信开销的多步编排便缺乏必要性。"
+        },
+        {
+          "eyebrow": "质量门禁 · Verifier Gate",
+          "title": "先通过独立三态验证，再写入共享实验账本",
+          "detail": "通过 `confirmed / false_positive / inconclusive` 三态门禁阻断未验证结论污染后续重跑（`ISS-003`）。"
+        }
+      ]
+    },
+    "research_question": {
+      "statement": "Under strictly matched raw/cache-weighted token, memory, and wall-time budgets, which KV-cache scheduling, persistent memory, and verification mechanisms outperform single-loop, restarted-single, and oracle Best-of-k baselines?",
+      "statement_zh": "在严格匹配原始 token、缓存加权成本与墙钟时间的预算下，哪些 KV 缓存调度、跨步记忆与独立验证机制能让多步 Agent 真正赢过连续单轮、定期重启单轮与多次独立重跑（Best-of-*k*）？",
+      "matched_budgets": [
+        "raw_tokens",
+        "cache_weighted_cost",
+        "wall_time"
+      ],
+      "controls": [
+        {
+          "id": "single-pass",
+          "title": "连续单 Agent（`single_loop`）",
+          "detail": "单个 Agent 持有完整匹配预算从头跑到尾，不清理历史、不拆分角色。"
+        },
+        {
+          "id": "restarted-single",
+          "title": "重启单 Agent（`restarted_single`）",
+          "detail": "每隔固定轮数或水位线清空上下文重开，但保留磁盘代码与实验账本，隔离「干净上下文」本身带来的收益。"
+        },
+        {
+          "id": "oracle-best-of-k",
+          "title": "独立重跑取优（Best-of-*k*）",
+          "detail": "在相同总花费下独立重跑 *k* 次并取最优结果，检验结构化调度是否优于盲目并行采样。"
+        }
+      ],
+      "benchmark": {
+        "name": "LongHorizon-Agent Bench",
+        "repo": "example-org/longhorizon-agent-bench",
+        "branches": [
+          {
+            "name": "main",
+            "role": "主赛道：6 个跨编译器、存储引擎与调优任务（单题 6 小时预算），要求严格通过回归测试与数值校验。"
+          },
+          {
+            "name": "cpu-sim",
+            "role": "零 GPU 代理赛道：用于本地快速验证调度器与遥测一致性。"
+          }
+        ],
+        "task_count": 6,
+        "horizon_hours": 6,
+        "judge": "先执行确定性回归与数值不变量校验（N0/N1），全部通过后再计量端到端延迟与吞吐加速比。",
+        "feasible_on_1_2_gpu": [
+          "kv_compaction",
+          "async_scheduler",
+          "storage_wal"
+        ],
+        "note": "完整外部榜单参考见实验页 Section 2。"
+      }
+    },
+    "mechanism_axes": [
+      {
+        "id": "axis-prefix-cache",
+        "index": 1,
+        "title": "Prefix & KV-Cache Scheduling",
+        "title_zh": "前缀与 KV 缓存调度",
+        "dimension": "Space",
+        "dimension_zh": "空间 / 缓存",
+        "question": "系统内核、工具表和只读代码分块如何排布，才能在几十轮迭代里始终保持前缀命中、不触发全量重算？",
+        "factor_axes": [
+          "cache_policy"
+        ],
+        "stage0_contrasts": [
+          "**关闭前缀固定 vs 静态 L0**：验证移除动态时间戳（`ISS-001`）带来的纯缓存红利。",
+          "**静态 L0 vs 分块 KV 复用**：检验仓库只读文件按稳定分块对齐后的额外缓存命中率。"
+        ],
+        "future_levels": [
+          "跨 worker 前缀树共享与投机性预热（`prefix_prefetch`）"
+        ],
+        "spec_docs": [
+          "example_docs/PLAN.md",
+          "example_docs/VISION.md"
+        ]
+      },
+      {
+        "id": "axis-cross-step-memory",
+        "index": 2,
+        "title": "Cross-Step Memory & Compaction",
+        "title_zh": "跨步记忆与压缩触发",
+        "dimension": "Time",
+        "dimension_zh": "时间 / 记忆",
+        "question": "上下文触发压缩或重启之后，怎样把已经试过的死路和已验证的提速精准传给下一段，又不让错误结论越滚越大？",
+        "factor_axes": [
+          "memory_strategy",
+          "compaction_trigger"
+        ],
+        "stage0_contrasts": [
+          "**滑动窗口 vs 结构化账本**：对比丢弃早期对话与注入经验证的 `ExperimentLedger` 摘要。",
+          "**固定轮数 vs Token 水位线触发**：对比每 12 轮压缩与 75% 窗口水位线自适应触发。"
+        ],
+        "future_levels": [
+          "混合摘要压缩 + 分层语义索引（`hybrid_compaction`）"
+        ],
+        "spec_docs": [
+          "example_docs/PLAN.md"
+        ]
+      },
+      {
+        "id": "axis-verifier-topology",
+        "index": 3,
+        "title": "Verification & Execution Topology",
+        "title_zh": "执行拓扑与独立验证门",
+        "dimension": "Division of Labor",
+        "dimension_zh": "分工 / 验收",
+        "question": "把执行与验收拆开成独立的 `planner_verifier`，并用三态门禁拦截未证实结论，能否明显压低虚假通过率？",
+        "factor_axes": [
+          "execution_topology",
+          "stop_contract"
+        ],
+        "stage0_contrasts": [
+          "**单循环 / 重启单循环 vs 规划-验证双角色**：剥离重启红利与独立验收红利。",
+          "**显式结束 vs 验证门终止**：对比模型自报 `finish()` 与强制三态门禁验收。"
+        ],
+        "future_levels": [
+          "异构强弱模型池（强规划 + 轻量试错 + 交叉视角验证）"
+        ],
+        "spec_docs": [
+          "example_docs/PLAN.md",
+          "example_docs/ISSUES.md"
+        ]
+      }
+    ],
+    "starter_option": {
+      "id": "unified-runner",
+      "label": "Unified Base",
+      "title": "Zero-Dep Python Scheduler & Isolated Verifier",
+      "title_zh": "零外部依赖纯 Python 调度器 + 独立三态验证器",
+      "summary": "用同一套纯 Python 标准库代码同时驱动 `single_loop`、`restarted_single` 与 `planner_verifier` 三种拓扑，保证实验差异只来自因子开关而非底层实现漂移。",
+      "components": [
+        {
+          "name": "`runner.py`",
+          "role": "统一执行入口：负责消息循环、L0 静态前缀拼接与段间重启检查点。"
+        },
+        {
+          "name": "`atlaskv/prefix.py`",
+          "role": "确定性分块前缀序列化器，保证静态段逐字节不可变。"
+        },
+        {
+          "name": "`atlaskv/memory.py`",
+          "role": "带溯源签名的 `ExperimentLedger`，仅接受 `confirmed` 状态写入。"
+        },
+        {
+          "name": "`atlaskv/verifier.py`",
+          "role": "隔离上下文三态裁判（`confirmed` / `false_positive` / `inconclusive`）。"
+        }
+      ],
+      "rationale": [
+        "白盒可审计：每一次缓存断裂、Token 消耗与状态跃迁都有精确事件日志。",
+        "可移植性强：无需 Node 或复杂容器框架即可在本地 CPU 与 GPU 集群运行。"
+      ],
+      "not_chosen": "直接封装黑盒商业 CLI——无法精确控制前缀字节对齐，也无法公平匹配重启成本。"
+    },
+    "doc_sync": {
+      "title": "AtlasKV Project Spec",
+      "url": "https://example.com/atlaskv/spec",
+      "step_version": 42,
+      "synced_on": "2026-12-02",
+      "source_doc": "example_docs/PLAN.md",
+      "note": "在线规格文档 `stepVersion` 42 与仓库 `example_docs/PLAN.md` 保持双向一致。"
+    },
+    "naming": {
+      "status": "confirmed",
+      "confirmed_name": "AtlasKV",
+      "confirmed_slug": "atlas-kv",
+      "pinned_backend_id": "external.atlas-kv-runner",
+      "note": "对外名称定稿为 **AtlasKV**（`atlas-kv`），运行器描述符 ID 保持为 `external.atlas-kv-runner` 以保持基线可比性。",
+      "candidates": [
+        {
+          "rank": 1,
+          "name": "AtlasKV",
+          "repo_slug": "atlas-kv",
+          "rationale": "直观体现 KV 缓存调度与长程上下文测绘研究主线。",
+          "recommendation": "Confirmed"
+        },
+        {
+          "rank": 2,
+          "name": "PrefixLedger",
+          "repo_slug": "prefix-ledger",
+          "rationale": "突出前缀稳定性与防篡改实验账本双支柱。",
+          "recommendation": "Runner-up"
+        },
+        {
+          "rank": 3,
+          "name": "CacheSweep",
+          "repo_slug": "cache-sweep",
+          "rationale": "侧重缓存策略受控实验扫描。",
+          "recommendation": "Alternative"
+        }
+      ]
+    },
+    "system_boundary": {
+      "summary": "**AtlasKV Project Hub** 负责沉淀研究命题、实验设计、决策台账与周会汇报；**Execution Runner** 负责沙箱执行、Token 计量与逐轮轨迹落盘。两者职责分离、只通过结论层 YAML 对接。",
+      "hub_title": "Project Hub（本看板）",
+      "hub_owns": [
+        {
+          "topic": "研究路线与实验设计",
+          "detail": "三条机制轴、因子空间、9 组 Stage 0 计划矩阵与推进门禁。"
+        },
+        {
+          "topic": "决策与假设池",
+          "detail": "不可轻易推翻的 ADR 决策记录、开放假设与团队讨论。"
+        },
+        {
+          "topic": "结论层实验看板",
+          "detail": "计划消融、外部公开榜单锚点与历史实测批次（三层严格隔离）。"
+        },
+        {
+          "topic": "活文档与问题台账",
+          "detail": "仓库 Markdown 实时统计、`TASKS.md` 进度与问题改进队列。"
+        }
+      ],
+      "external_title": "Execution Runner（外部引擎）",
+      "external_badge": "Out-of-Git Artifacts",
+      "external_owns": [
+        {
+          "topic": "沙箱执行与预算熔断",
+          "detail": "隔离工作区执行、软/硬预算配额监控与进程组清理。"
+        },
+        {
+          "topic": "逐轮轨迹与原始产物",
+          "detail": "`run_root`、原始 JSONL 轨迹、截图与分析报告全部保留在 Git 之外。"
+        },
+        {
+          "topic": "回归与防作弊裁判",
+          "detail": "隐藏不变量测试、AST 完整性校验与重复次数统计。"
+        }
+      ],
+      "rule": "看板仓库绝不保存模型密钥、原始轨迹日志或二进制运行产物，仅通过路径字符串与统计摘要进行引用。",
+      "inspect_cmd": "uv run python scripts/sync_data.py --scaffold-batch /path/to/external_batch_dir"
+    },
+    "roadmap_title": "CPU-First 四阶段研究路线",
+    "roadmap_subtitle": "先在零成本本地环境把调度器、账本与裁判做硬，再上 GPU 基准展开消融。",
+    "commands": [
+      {
+        "id": "sync",
+        "label": "同步数据",
+        "command": "uv run python scripts/sync_data.py",
+        "note": "解析 `data/*.yaml` 与仓库活文档，更新 `web/data/board-data.json`。"
+      },
+      {
+        "id": "serve",
+        "label": "本地预览",
+        "command": "uv run python scripts/serve.py",
+        "note": "默认 `http://127.0.0.1:4173`；支持页面右上角一键热同步。"
+      },
+      {
+        "id": "build",
+        "label": "打包单文件",
+        "command": "uv run python scripts/build_static.py",
+        "note": "输出 `dist/team-project-hub.html`，零依赖直接用浏览器打开或分享。"
+      },
+      {
+        "id": "scaffold",
+        "label": "新批次脚手架",
+        "command": "uv run python scripts/sync_data.py --scaffold-batch <external_batch_dir>",
+        "note": "只读扫描外部实验批次目录并生成可粘贴的 YAML 骨架。"
+      }
+    ]
+  },
+  "roadmap": [
+    {
+      "id": "frozen-foundation",
+      "label": "Frozen Foundation",
+      "title": "Static Prefix & Pilot Baseline",
+      "title_zh": "静态前缀与工具基座（已冻结）",
+      "status": "done",
+      "frozen": true,
+      "entry_gate": "Complete",
+      "spec_doc": "example_docs/VISION.md",
+      "summary": "完成单步循环、L0 静态内核与 4 组基线配置验证：验证静态前缀可消除 `prefix_breaks`（缓存命中率 96.4%–98.5%），并将其冻结为后续所有消融的对照组基础。",
+      "key_signals": [
+        "4 组基线配置全部正常完成（exit 0）",
+        "静态前缀配置实现 `prefix_breaks = 0`，缓存命中 >96%",
+        "L0 `system_sha` 跨配置保持一致"
+      ],
+      "exit_criteria": [
+        "已满足：基座循环、遥测事件与静态前缀序列化器稳定可复现。"
+      ],
+      "stages": [
+        {
+          "id": "f-pilot",
+          "label": "Pilot",
+          "title": "4 配置工具面与前缀基线（`foundation_prefix_v1`）",
+          "status": "done",
+          "summary": "在 `kv-micro-bench` 上跑通 4 组基线策略（`n=1`），定位出动态时间戳导致缓存失效等 3 类工程根因。",
+          "items": [
+            "输出 `RC-1`–`RC-3` 代码级根因分析与 4 条工程启示。"
+          ]
+        },
+        {
+          "id": "f-multiturn",
+          "label": "Deferred",
+          "title": "多轮代码搜索扩展实验",
+          "status": "deferred",
+          "summary": "随研究重心转向跨步记忆与独立验证，单轮工具细微变体暂缓。",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "stage-0",
+      "label": "Stage 0",
+      "title": "0-GPU Scheduler & Contract Hardening",
+      "title_zh": "零 GPU 调度器打磨与离线全流程验证",
+      "status": "active",
+      "entry_gate": "0 GPU（本地 CPU + 模拟运行器）",
+      "spec_doc": "example_docs/PLAN.md",
+      "summary": "在 GPU 队列就绪前，用零成本 CPU 代理环境打通 5 轴因子空间、9 组计划配置、三态验证门禁与双口径成本遥测。",
+      "key_signals": [
+        "`restarted_single` 段间 `step_index` 单调对齐且无虚假 prefix break",
+        "三态 `verifier_gate` 成功拦截未证实的 `ExperimentLedger` 写入",
+        "软预算保护确保所有超限配置以 exit 0 收尾"
+      ],
+      "exit_criteria": [
+        "9 组 Stage 0 计划配置通过离线 E2E 校验与防作弊测试。",
+        "完成单配置难度校准并获准小规模 Canary 预算。"
+      ],
+      "stages": [
+        {
+          "id": "s0-prefix",
+          "label": "S0-A",
+          "title": "L0 静态前缀与段间检查点（`ISS-001`, `ISS-002`）",
+          "status": "done",
+          "summary": "剔除工具描述中的挥发性时间戳，并修复重启段间序号碰撞。",
+          "items": [
+            "单元测试验证静态段 SHA 跨 50 轮保持恒定。"
+          ]
+        },
+        {
+          "id": "s0-ledger",
+          "label": "S0-B",
+          "title": "溯源门控账本与双口径计量（`ISS-003`, `ISS-004`）",
+          "status": "done",
+          "summary": "上线 `confirmed` 写入签名门禁与原始/加权 token 双统计字段。",
+          "items": []
+        },
+        {
+          "id": "s0-matrix",
+          "label": "S0-C",
+          "title": "9 组 Stage 0 矩阵与沙箱隔离（`ISS-005`, `ISS-006`）",
+          "status": "active",
+          "summary": "完成独立临时目录 staging 隔离与 5% 软预算余量收尾。",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "stage-1",
+      "label": "Stage 1",
+      "title": "Single-Pass & Restarted Anchor Calibration",
+      "title_zh": "单配置与重启锚点校准",
+      "status": "planned",
+      "entry_gate": "1–2× A100/H100 队列槽位",
+      "spec_doc": "example_docs/PLAN.md",
+      "summary": "接入 `LongHorizon-Agent Bench`，在代表性系统任务上校准 `single_loop` 与 `restarted_single` 基线表现，并与外部公开榜单对齐。",
+      "key_signals": [
+        "锚点配置在 3 个单卡/双卡任务上的真实加速比与 API 成本",
+        "`early_stop_rate` 与预算利用率"
+      ],
+      "exit_criteria": [
+        "单配置与重启基线表现稳定可解释，确认没有评测漏洞。"
+      ],
+      "stages": [
+        {
+          "id": "s1-calibrate",
+          "label": "S1-A",
+          "title": "轻量锚点校准（`kv_compaction` / `async_scheduler`）",
+          "status": "planned",
+          "summary": "在 1–2 GPU 任务上核对与公开参考成绩的差距及成本区间。",
+          "items": []
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "label": "Stage 2",
+      "title": "Controlled Ablations & Pareto Curves",
+      "title_zh": "受控机制消融与质量-时间前沿",
+      "status": "planned",
+      "entry_gate": "Stage 1 校准通过",
+      "spec_doc": "example_docs/PLAN.md",
+      "summary": "在全量 6 任务上展开完整受控消融，联合报告原始 Token、缓存加权成本与 Quality-vs-Wall-Time 反超拐点 $T^*$。",
+      "key_signals": [
+        "相对三条控制基线的净得分与时间增益",
+        "各配置真实缓存命中率与验证返工比例"
+      ],
+      "exit_criteria": [
+        "在严格匹配预算下，明确验证哪些机制带来稳定正向净收益。"
+      ],
+      "stages": [
+        {
+          "id": "s2-full",
+          "label": "S2-A",
+          "title": "全量消融与多重复统计检验（`repeats >= 3`）",
+          "status": "planned",
+          "summary": "输出带置信区间的 Pareto 前沿与机制诊断结论。",
+          "items": []
+        }
+      ]
+    }
+  ],
+  "competencies": [
+    {
+      "id": "prefix-kv-engineering",
+      "title": "Prefix & KV-Cache Engineering",
+      "title_zh": "前缀与 KV 缓存工程",
+      "how": "通过静态 L0 内核、固定工具序与分块代码对齐，把长程对话的 KV 缓存命中率稳定在 96% 以上。",
+      "artifacts": [
+        "`atlaskv/prefix.py`",
+        "`example_docs/factor_space_baseline.json`"
+      ],
+      "related_phase": "frozen-foundation"
+    },
+    {
+      "id": "context-memory-lifecycle",
+      "title": "Context Lifecycle & Provenance Memory",
+      "title_zh": "上下文生命周期与溯源记忆",
+      "how": "分离滚动窗口与 append-only 实验账本，强制经过验证的结果才能写入跨段记忆。",
+      "artifacts": [
+        "`atlaskv/memory.py`",
+        "Stage 0 `ExperimentLedger`"
+      ],
+      "related_phase": "stage-0"
+    },
+    {
+      "id": "restarted-control-rigor",
+      "title": "Matched-Budget Control Discipline",
+      "title_zh": "公平对照与重启基线纪律",
+      "how": "同时对标连续单轮、定期重启单轮与 Best-of-*k*，避免把上下文清理误归因为协作收益。",
+      "artifacts": [
+        "example_docs/PLAN.md",
+        "9-cell Stage 0 Matrix"
+      ],
+      "related_phase": "stage-0"
+    },
+    {
+      "id": "independent-verification",
+      "title": "Isolated Three-State Verification",
+      "title_zh": "隔离三态独立验证",
+      "how": "在沙箱外部由独立裁判输出 `confirmed` / `false_positive` / `inconclusive` 裁决及结构化证据。",
+      "artifacts": [
+        "`atlaskv/verifier.py`",
+        "example_docs/ISSUES.md"
+      ],
+      "related_phase": "stage-0"
+    },
+    {
+      "id": "reproducible-eval",
+      "title": "Evaluation Science & Telemetry",
+      "title_zh": "评测科学与双口径遥测",
+      "how": "同时记录原始 token、缓存加权成本与墙钟时间 $T^*$，并隐藏测试种子防止模型投机过关。",
+      "artifacts": [
+        "example_docs/VISION.md",
+        "Dual-Accounting Telemetry"
+      ],
+      "related_phase": "stage-2"
+    }
+  ],
+  "factor_space": {
+    "path": "example_docs/factor_space_baseline.json",
+    "name": "foundation_prefix_v1",
+    "space_id": "46716c799fbfab3ed3ec6dec195bcc843ddac3c06bde0d15299e55ccf5aea657",
+    "format_version": 1,
+    "constraints": [],
+    "axes": [
+      {
+        "name": "prefix_pinning",
+        "default": "static_l0",
+        "levels": [
+          "off",
+          "static_l0"
+        ],
+        "level_count": 2,
+        "description": "Whether L0 system prompt and tool schemas are pinned identically across all turns."
+      },
+      {
+        "name": "parallel_tools",
+        "default": false,
+        "levels": [
+          false,
+          true
+        ],
+        "level_count": 2,
+        "description": "Whether multiple tool calls in a single assistant turn execute serially or restrict to one call."
+      },
+      {
+        "name": "stop_contract",
+        "default": "explicit_finish",
+        "levels": [
+          "implicit_stop",
+          "explicit_finish",
+          "verifier_hook"
+        ],
+        "level_count": 3,
+        "description": "How a single-loop rollout terminates."
+      },
+      {
+        "name": "tool_surface",
+        "default": "structured_edit",
+        "levels": [
+          "shell_only",
+          "structured_edit",
+          "structured_guided",
+          "whole_file"
+        ],
+        "level_count": 4,
+        "description": "File editing tool surface exposed to the agent."
+      }
+    ],
+    "axis_count": 4,
+    "full_factorial_cells": 48,
+    "full_factorial_formula": "2 × 2 × 3 × 4",
+    "oat_cells": 8,
+    "oat_contrasts": 7,
+    "default_cell": {
+      "prefix_pinning": "static_l0",
+      "parallel_tools": false,
+      "stop_contract": "explicit_finish",
+      "tool_surface": "structured_edit"
+    },
+    "role": "frozen_baseline"
+  },
+  "factor_spaces": [
+    {
+      "path": "example_docs/factor_space_active.json",
+      "name": "atlaskv_stage0",
+      "space_id": "9da4dda20af19aa0915b7107676105da52e87b440c097150c5a2f2ad6143965a",
+      "format_version": 1,
+      "constraints": [],
+      "axes": [
+        {
+          "name": "cache_policy",
+          "default": "chunked_kv_reuse",
+          "levels": [
+            "none",
+            "static_prefix",
+            "chunked_kv_reuse"
+          ],
+          "level_count": 3,
+          "description": "KV-cache prefix scheduling strategy: none disables prefix pinning; static_prefix freezes L0+tools; chunked_kv_reuse adds deterministic repo chunk alignment."
+        },
+        {
+          "name": "memory_strategy",
+          "default": "structured_ledger",
+          "levels": [
+            "sliding_window",
+            "structured_ledger"
+          ],
+          "level_count": 2,
+          "description": "Cross-step state persistence: sliding_window drops older turns; structured_ledger maintains an append-only verified findings log injected at resets."
+        },
+        {
+          "name": "execution_topology",
+          "default": "planner_verifier",
+          "levels": [
+            "single_loop",
+            "restarted_single",
+            "planner_verifier"
+          ],
+          "level_count": 3,
+          "description": "Execution layout: single_loop runs continuously; restarted_single clears context every K turns while keeping disk ledger; planner_verifier pairs execution with an isolated verifier."
+        },
+        {
+          "name": "compaction_trigger",
+          "default": "token_watermark",
+          "levels": [
+            "fixed_turns",
+            "token_watermark"
+          ],
+          "level_count": 2,
+          "description": "When context compaction or restart occurs: fixed_turns every 12 turns vs token_watermark at 75% context window."
+        },
+        {
+          "name": "stop_contract",
+          "default": "verifier_gate",
+          "levels": [
+            "explicit_finish",
+            "verifier_gate"
+          ],
+          "level_count": 2,
+          "description": "Termination rule: explicit_finish exits when finish() is called; verifier_gate requires a three-state pass verdict before completion."
+        }
+      ],
+      "axis_count": 5,
+      "full_factorial_cells": 72,
+      "full_factorial_formula": "3 × 2 × 3 × 2 × 2",
+      "oat_cells": 8,
+      "oat_contrasts": 7,
+      "default_cell": {
+        "cache_policy": "chunked_kv_reuse",
+        "memory_strategy": "structured_ledger",
+        "execution_topology": "planner_verifier",
+        "compaction_trigger": "token_watermark",
+        "stop_contract": "verifier_gate"
+      },
+      "role": "active"
+    },
+    {
+      "path": "example_docs/factor_space_baseline.json",
+      "name": "foundation_prefix_v1",
+      "space_id": "46716c799fbfab3ed3ec6dec195bcc843ddac3c06bde0d15299e55ccf5aea657",
+      "format_version": 1,
+      "constraints": [],
+      "axes": [
+        {
+          "name": "prefix_pinning",
+          "default": "static_l0",
+          "levels": [
+            "off",
+            "static_l0"
+          ],
+          "level_count": 2,
+          "description": "Whether L0 system prompt and tool schemas are pinned identically across all turns."
+        },
+        {
+          "name": "parallel_tools",
+          "default": false,
+          "levels": [
+            false,
+            true
+          ],
+          "level_count": 2,
+          "description": "Whether multiple tool calls in a single assistant turn execute serially or restrict to one call."
+        },
+        {
+          "name": "stop_contract",
+          "default": "explicit_finish",
+          "levels": [
+            "implicit_stop",
+            "explicit_finish",
+            "verifier_hook"
+          ],
+          "level_count": 3,
+          "description": "How a single-loop rollout terminates."
+        },
+        {
+          "name": "tool_surface",
+          "default": "structured_edit",
+          "levels": [
+            "shell_only",
+            "structured_edit",
+            "structured_guided",
+            "whole_file"
+          ],
+          "level_count": 4,
+          "description": "File editing tool surface exposed to the agent."
+        }
+      ],
+      "axis_count": 4,
+      "full_factorial_cells": 48,
+      "full_factorial_formula": "2 × 2 × 3 × 4",
+      "oat_cells": 8,
+      "oat_contrasts": 7,
+      "default_cell": {
+        "prefix_pinning": "static_l0",
+        "parallel_tools": false,
+        "stop_contract": "explicit_finish",
+        "tool_surface": "structured_edit"
+      },
+      "role": "frozen_baseline"
+    }
+  ],
+  "plan_doc": {
+    "path": "example_docs/PLAN.md",
+    "title": "AtlasKV Stage 0 Architecture Plan",
+    "status": "Active Stage 0 implementation specification (CPU-only simulation & offline E2E).",
+    "doc_sync": {
+      "title": "AtlasKV Project Spec",
+      "url": "https://example.com/atlaskv/spec",
+      "step_version": 42
+    },
+    "thesis": "Under strictly matched token (raw and cache-weighted), memory, and wall-time budgets, what KV-cache scheduling, persistent memory, and verification mechanisms enable multi-step agents to outperform single-pass, restarted-single, and oracle Best-of-*k* baselines?",
+    "mechanism_axes": [
+      {
+        "index": 1,
+        "title": "Prefix & KV-Cache Scheduling",
+        "dimension": "Space",
+        "question": "How should stable prompt prefixes and chunked repository state be scheduled to avoid prefix breaks?",
+        "contrasts": "`cache_policy`: `none` vs `static_prefix` vs `chunked_kv_reuse`"
+      },
+      {
+        "index": 2,
+        "title": "Cross-Step Memory & Compaction",
+        "dimension": "Time",
+        "question": "Which memory substrate preserves verified discoveries across context resets without poisoning later turns?",
+        "contrasts": "`memory_strategy`: `sliding_window` vs `structured_ledger` vs `hybrid_compaction`"
+      },
+      {
+        "index": 3,
+        "title": "Verification & Execution Topology",
+        "dimension": "Division of Labor",
+        "question": "Does separating planning/execution from an isolated three-state verifier reduce false positives?",
+        "contrasts": "`execution_topology`: `single_loop` vs `restarted_single` vs `planner_verifier`"
+      }
+    ],
+    "invariants": [
+      {
+        "index": 1,
+        "title": "Invariant L0 Prefix (`ISS-001`)",
+        "detail": "System kernel and tool definitions remain byte-identical across turns so `prefix_breaks` stays zero on static prefixes.",
+        "issue_refs": [
+          "ISS-001"
+        ]
+      },
+      {
+        "index": 2,
+        "title": "Restarted-Single Parity (`ISS-002`)",
+        "detail": "`restarted_single` resets conversation history every `K` turns while preserving workspace edits and the verified `ExperimentLedger` on disk.",
+        "issue_refs": [
+          "ISS-002"
+        ]
+      },
+      {
+        "index": 3,
+        "title": "Provenance-Gated Ledger Writes (`ISS-003`)",
+        "detail": "Only `confirmed` verifier verdicts may append accepted findings to shared memory, preventing unverified hallucination cascades.",
+        "issue_refs": [
+          "ISS-003"
+        ]
+      },
+      {
+        "index": 4,
+        "title": "Dual-Accounting Token Telemetry (`ISS-004`)",
+        "detail": "Log both raw prompt/completion tokens and cache-weighted effective cost on every model turn.",
+        "issue_refs": [
+          "ISS-004"
+        ]
+      },
+      {
+        "index": 5,
+        "title": "Deterministic Sandbox Isolation (`ISS-005`)",
+        "detail": "Worker rollouts execute in isolated temporary directories and promote patches only after passing the serialized evaluation lock.",
+        "issue_refs": [
+          "ISS-005"
+        ]
+      },
+      {
+        "index": 6,
+        "title": "Soft-Budget Graceful Wrap-Up (`ISS-006`)",
+        "detail": "Reserve a wrap-up margin so runs terminate with exit code `0` and stay inside the evaluation denominator.",
+        "issue_refs": [
+          "ISS-006"
+        ]
+      }
+    ],
+    "stages": [
+      {
+        "label": "Frozen Foundation",
+        "current": false,
+        "entry_gate": "Complete",
+        "deliverables": "Static L0 baseline (`factor_space_baseline.json`), 4-configuration pilot on `kv-micro-bench`, >96% cache hit rate verified"
+      },
+      {
+        "label": "Stage 0",
+        "current": true,
+        "entry_gate": "0 GPU (local CPU + mock runner)",
+        "deliverables": "5-axis `factor_space_active.json`, 9-cell ablation matrix, hardened evaluator, and interactive Project Hub"
+      },
+      {
+        "label": "Stage 1",
+        "current": false,
+        "entry_gate": "1–2× A100/H100 queue slot",
+        "deliverables": "Single-pass & restarted-single anchor calibration on `LongHorizon-Agent Bench`"
+      },
+      {
+        "label": "Stage 2",
+        "current": false,
+        "entry_gate": "Anchor calibration verified",
+        "deliverables": "Full matched-budget controlled ablations reported with Quality-vs-Wall-Time curves ($T^*$)"
+      }
+    ],
+    "rename_candidates": [
+      {
+        "name": "AtlasKV",
+        "repo_slug": "atlas-kv",
+        "rationale": "Highlights structured KV-cache scheduling and context mapping for multi-step agents",
+        "recommendation": "Confirmed"
+      },
+      {
+        "name": "PrefixLedger",
+        "repo_slug": "prefix-ledger",
+        "rationale": "Emphasizes prefix stability paired with provenance-gated memory",
+        "recommendation": "Runner-up"
+      },
+      {
+        "name": "CacheSweep",
+        "repo_slug": "cache-sweep",
+        "rationale": "Focuses on experimental sweeps over cache policies",
+        "recommendation": "Alternative"
+      }
+    ]
+  },
+  "harness_descriptor": {
+    "path": "example_docs/harness_descriptor.json",
+    "format_version": 2,
+    "harness_id": "atlas-kv-runner",
+    "backend_id": "external.atlas-kv-runner",
+    "tier": "trajectory",
+    "model_api": "openai-chat-completions",
+    "prompt": "stdin",
+    "argv": [
+      "<exe:python3>",
+      "-I",
+      "<bundle>/runner.py"
+    ],
+    "executables": [
+      "python3"
+    ],
+    "providers": [
+      "openai-compatible"
+    ],
+    "reasoning_efforts": [
+      "default",
+      "low",
+      "medium",
+      "high"
+    ],
+    "required_bundle_files": [
+      "runner.py",
+      "system_kernel.md",
+      "atlaskv/__init__.py",
+      "atlaskv/prefix.py",
+      "atlaskv/memory.py",
+      "atlaskv/verifier.py"
+    ],
+    "trajectory": {
+      "source": "file",
+      "format": "openai-chat",
+      "telemetry": "file"
+    },
+    "units": [
+      {
+        "glob": "system_kernel.md",
+        "kind": "instructions"
+      }
+    ],
+    "tool_families": {
+      "read_file": "read",
+      "write_file": "write",
+      "edit_file": "edit",
+      "search_files": "search",
+      "ledger_read": "memory",
+      "ledger_append": "memory",
+      "verify_patch": "verifier",
+      "finish": "control"
+    },
+    "sandbox": {
+      "agent_tools": true,
+      "loopback_listener_port": null
+    }
+  },
+  "tasks": {
+    "path": "TASKS.md",
+    "title": "AtlasKV Readiness & Hardening Checklist",
+    "intro": "Source: Stage 0 architecture review and local scheduler verification.",
+    "totals": {
+      "completed": 11,
+      "open": 2,
+      "total": 13,
+      "progress_pct": 84.6
+    },
+    "sections": [
+      {
+        "id": "scheduler-kv-cache-core-atlaskv",
+        "title": "Scheduler & KV-Cache Core (`atlaskv/`)",
+        "name": "Scheduler & KV-Cache Core (`atlaskv/`)",
+        "note": null,
+        "kind": "checklist",
+        "round": null,
+        "date": null,
+        "is_open_gate": false,
+        "line": 5,
+        "completed": 5,
+        "open": 0,
+        "total": 5,
+        "items": [
+          {
+            "text": "Freeze L0 domain-neutral system kernel (~110 tokens) for invariant prefix SHA",
+            "done": true,
+            "line": 7,
+            "subsection": null
+          },
+          {
+            "text": "Deterministic chunked KV prefix serializer with byte-exact boundary checks",
+            "done": true,
+            "line": 8,
+            "subsection": null
+          },
+          {
+            "text": "`single_restarted` segment checkpointing preserving disk ledger across resets",
+            "done": true,
+            "line": 9,
+            "subsection": null
+          },
+          {
+            "text": "Structured append-only `ExperimentLedger` with verifier provenance gate",
+            "done": true,
+            "line": 10,
+            "subsection": null
+          },
+          {
+            "text": "Exit code `0` on budget/turn limits so every completed rollout stays in the denominator",
+            "done": true,
+            "line": 11,
+            "subsection": null
+          }
+        ]
+      },
+      {
+        "id": "factor-space-evaluator-hardening",
+        "title": "Factor Space & Evaluator Hardening",
+        "name": "Factor Space & Evaluator Hardening",
+        "note": null,
+        "kind": "checklist",
+        "round": null,
+        "date": null,
+        "is_open_gate": false,
+        "line": 13,
+        "completed": 3,
+        "open": 0,
+        "total": 3,
+        "items": [
+          {
+            "text": "Define unconstrained 5-axis `factor_space_active.json` (72 full-factorial / 9 planned cells)",
+            "done": true,
+            "line": 15,
+            "subsection": null
+          },
+          {
+            "text": "Implement tamper-evident micro-bench evaluator with hidden invariance seeds",
+            "done": true,
+            "line": 16,
+            "subsection": null
+          },
+          {
+            "text": "Verify untouched workspace yields `score = 0.0` and fails admission gate",
+            "done": true,
+            "line": 17,
+            "subsection": null
+          }
+        ]
+      },
+      {
+        "id": "round-2-telemetry-budget-audit-2026-11-28",
+        "title": "Round 2 — Telemetry & Budget Audit (2026-11-28)",
+        "name": "Round 2 — Telemetry & Budget Audit",
+        "note": null,
+        "kind": "round",
+        "round": 2,
+        "date": "2026-11-28",
+        "is_open_gate": false,
+        "line": 19,
+        "completed": 3,
+        "open": 0,
+        "total": 3,
+        "items": [
+          {
+            "text": "Emit per-segment `prefix_hit_rate` and `uncached_tokens` into `telemetry.jsonl`",
+            "done": true,
+            "line": 21,
+            "subsection": null
+          },
+          {
+            "text": "Add soft-budget graceful wrap-up before hitting hard ceiling",
+            "done": true,
+            "line": 22,
+            "subsection": null
+          },
+          {
+            "text": "Cross-check `restarted-single` segment transitions for zero spurious prefix breaks",
+            "done": true,
+            "line": 23,
+            "subsection": null
+          }
+        ]
+      },
+      {
+        "id": "open-pre-live-gate-awaiting-team-sign-off",
+        "title": "Open (Pre-Live Gate awaiting team sign-off)",
+        "name": "Open",
+        "note": "Pre-Live Gate awaiting team sign-off",
+        "kind": "open_gate",
+        "round": null,
+        "date": null,
+        "is_open_gate": true,
+        "line": 25,
+        "completed": 0,
+        "open": 2,
+        "total": 2,
+        "items": [
+          {
+            "text": "Freeze 9-cell Stage 0 matrix and approve canary token ceiling before live API sweep",
+            "done": false,
+            "line": 27,
+            "subsection": null
+          },
+          {
+            "text": "Confirm GPU cluster queue allocation for Stage 1 `LongBench-Agent` calibration",
+            "done": false,
+            "line": 28,
+            "subsection": null
+          }
+        ]
+      }
+    ],
+    "open_items": [
+      {
+        "text": "Freeze 9-cell Stage 0 matrix and approve canary token ceiling before live API sweep",
+        "line": 27,
+        "section_id": "open-pre-live-gate-awaiting-team-sign-off",
+        "section_title": "Open (Pre-Live Gate awaiting team sign-off)",
+        "is_open_gate": true
+      },
+      {
+        "text": "Confirm GPU cluster queue allocation for Stage 1 `LongBench-Agent` calibration",
+        "line": 28,
+        "section_id": "open-pre-live-gate-awaiting-team-sign-off",
+        "section_title": "Open (Pre-Live Gate awaiting team sign-off)",
+        "is_open_gate": true
+      }
+    ],
+    "open_gate_items": [
+      {
+        "text": "Freeze 9-cell Stage 0 matrix and approve canary token ceiling before live API sweep",
+        "line": 27,
+        "section_id": "open-pre-live-gate-awaiting-team-sign-off",
+        "section_title": "Open (Pre-Live Gate awaiting team sign-off)",
+        "is_open_gate": true
+      },
+      {
+        "text": "Confirm GPU cluster queue allocation for Stage 1 `LongBench-Agent` calibration",
+        "line": 28,
+        "section_id": "open-pre-live-gate-awaiting-team-sign-off",
+        "section_title": "Open (Pre-Live Gate awaiting team sign-off)",
+        "is_open_gate": true
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "采用零第三方依赖的纯 Python 标准库调度核心（`atlaskv/`）",
+      "date": "2026-11-12",
+      "status": "accepted",
+      "milestone": "Frozen Foundation",
+      "category": "architecture",
+      "owner": "atlas-team",
+      "context": "多数研究原型直接封装重量级商用 Agent SDK，导致无法精确定位是哪一层提示词或工具序列化破坏了 KV 缓存前缀。",
+      "decision": "调度核心仅使用 Python 标准库，所有因子开关从构建配置读取，确保每条发往模型的消息字节都可审计、可复现。",
+      "rationale": "消除不透明抽象层后，实验差异可以严格归因到因子水平而非依赖库更新。",
+      "consequences": [
+        "新增实验机制必须作为显式因子水平接入，禁止私下修改默认循环。",
+        "运行器可无痛迁移至任意离线评测容器与集群节点。"
+      ],
+      "references": [
+        "example_docs/VISION.md",
+        "example_docs/harness_descriptor.json"
+      ]
+    },
+    {
+      "id": "ADR-002",
+      "title": "冻结静态 L0 系统内核，剥离动态时间戳以保住 96%+ KV 缓存命中（`ISS-001`）",
+      "date": "2026-11-15",
+      "status": "accepted",
+      "milestone": "Frozen Foundation",
+      "category": "prompt",
+      "owner": "atlas-team",
+      "context": "早期试跑中，系统提示末尾附带的当前时间与工作区文件计数每轮变化，导致前缀缓存命中率暴跌至 12%。",
+      "decision": "L0 系统指令与工具 schema 全程保持逐字节不变；时间、步数等易变状态仅追加在最新一轮 `user` 消息尾部。",
+      "rationale": "前缀缓存只对完全一致的 token 前缀生效，保持前段静态可把长程推理输入成本降低约 5 倍。",
+      "consequences": [
+        "所有基线与消融配置共享同一份 L0 内核哈希。",
+        "新增工具或提示词必须通过前缀字节对齐单测。"
+      ],
+      "references": [
+        "example_docs/ISSUES.md",
+        "example_docs/factor_space_baseline.json"
+      ]
+    },
+    {
+      "id": "ADR-003",
+      "title": "采用无约束正交因子空间，避免无法识别的对比（not_identifiable）",
+      "date": "2026-11-18",
+      "status": "accepted",
+      "milestone": "Frozen Foundation",
+      "category": "experiment-design",
+      "owner": "atlas-team",
+      "context": "当因子空间用硬约束禁用部分组合时，单轴对照表往往落入缺失格子导致统计不可识别。",
+      "decision": "将互斥行为合并进同一正交轴的多水平中，保持所有因子空间无约束（`constraints: []`）。",
+      "rationale": "任意一对配置对比都能在实验空间中合法实例化，降低后期统计分析复杂度。",
+      "consequences": [
+        "单配置拓扑下无效的机制轴在看板中被明确标灰为 `inert`，但仍保持正交配置合法。"
+      ],
+      "references": [
+        "example_docs/factor_space_baseline.json",
+        "example_docs/factor_space_active.json"
+      ]
+    },
+    {
+      "id": "ADR-004",
+      "title": "冻结 Pilot 4 配置基线作为历史参照，不在 `n=1` 上宣布策略胜负",
+      "date": "2026-11-20",
+      "status": "accepted",
+      "milestone": "Frozen Foundation",
+      "category": "evaluation",
+      "owner": "atlas-team",
+      "context": "Pilot 批次在微基准上每组仅跑 1 次（score 0.75–0.92），单次随机波动足以覆盖组间差距。",
+      "decision": "将该批次标记为 `lifecycle: archive`，仅用于验证静态前缀稳定性与定位工程缺陷，不作机制因果排序。",
+      "rationale": "严守统计纪律，防止在低重复次数上过度解读。",
+      "consequences": [
+        "看板中将 Pilot 批次默认折叠在 Section 3 归档区并附带高优先级 caveat。"
+      ],
+      "references": [
+        "example_docs/VISION.md"
+      ]
+    },
+    {
+      "id": "ADR-005",
+      "title": "Stage 0 强制纳入 `restarted_single` 对照基线，剥离清上下文红利",
+      "date": "2026-11-26",
+      "status": "active",
+      "milestone": "Stage 0 · Kernel Scheduling",
+      "category": "research-direction",
+      "owner": "atlas-team",
+      "context": "多步协作或分段执行之所以看起来更强，往往仅仅因为子任务拥有更干净的短上下文，而不是分工本身。",
+      "decision": "在 `execution_topology` 中显式引入 `restarted_single` 水平：单 Agent 定期重置上下文并读取磁盘账本继续迭代。",
+      "rationale": "只有当 `planner_verifier` 清晰打赢 `restarted_single` 与 `single_loop`，才能宣称调度与分工机制有效。",
+      "consequences": [
+        "Stage 0 计划矩阵固定纳入 `c5-restarted-single` 与 `c8-restarted-sliding` 两条对照。",
+        "修复跨段重启的 `step_index` 单调递增对齐（`ISS-002`）。"
+      ],
+      "references": [
+        "example_docs/PLAN.md",
+        "example_docs/ISSUES.md",
+        "example_docs/factor_space_active.json"
+      ]
+    },
+    {
+      "id": "ADR-006",
+      "title": "上线三态独立验证门禁（`confirmed / false_positive / inconclusive`）与账本溯源",
+      "date": "2026-11-28",
+      "status": "accepted",
+      "milestone": "Stage 0 · Kernel Scheduling",
+      "category": "architecture",
+      "owner": "atlas-team",
+      "context": "允许工作流直接把自测结果写入持久账本时，一次误报会污染后续所有重启轮次（`ISS-003`）。",
+      "decision": "`ExperimentLedger` 只接受携带独立验证者 `confirmed` 签名与证据摘要的写入。",
+      "rationale": "通过溯源门控把错误经验隔离在当次沙箱内，避免跨段传播。",
+      "consequences": [
+        "账本写入条目必须附带 `writer_id`、`verdict_status` 与 `evidence_ref`。"
+      ],
+      "references": [
+        "example_docs/PLAN.md",
+        "example_docs/ISSUES.md"
+      ]
+    },
+    {
+      "id": "ADR-007",
+      "title": "强制实行「原始 Token + 缓存加权成本」双口径与 Quality-vs-Wall-Time 报告",
+      "date": "2026-11-30",
+      "status": "active",
+      "milestone": "Stage 0 · Kernel Scheduling",
+      "category": "telemetry",
+      "owner": "atlas-team",
+      "context": "不同后端的缓存读取折扣差异很大（0.1× 至 0.5×），单一汇总数字会掩盖真实延迟与费用权衡（`ISS-004`）。",
+      "decision": "所有实验统一输出原始总 token、缓存加权等效美元花费以及质量随墙钟时间曲线（标注拐点 $T^*$）。",
+      "rationale": "确保读表时既能评估算力吞吐极限，也能看清实际 API 账单。",
+      "consequences": [
+        "遥测适配器必须拆分记录 `cached_tokens`、`uncached_tokens` 与 `completion_tokens`。"
+      ],
+      "references": [
+        "example_docs/PLAN.md",
+        "example_docs/ISSUES.md"
+      ]
+    },
+    {
+      "id": "ADR-008",
+      "title": "Soft-Budget 优雅收尾与独立临时目录 Staging 隔离（`ISS-005`, `ISS-006`）",
+      "date": "2026-12-01",
+      "status": "accepted",
+      "milestone": "Stage 0 · Kernel Scheduling",
+      "category": "security-ops",
+      "owner": "atlas-team",
+      "context": "硬预算熔断直接返回非零退出码会把较慢的策略剔除出通过率分母；共享临时目录会导致并发写冲突。",
+      "decision": "保留 5% 预算余量触发收尾并正常 exit 0；所有并行尝试都在独立 `TemporaryDirectory` 中进行，通过序列化锁合入主工作区。",
+      "rationale": "保证分母完整无偏，且并行工作流之间零文件系统竞争。",
+      "consequences": [
+        "任何配置出现硬熔断均视为设计异常，优先排查预算余量配置。"
+      ],
+      "references": [
+        "example_docs/PLAN.md",
+        "example_docs/ISSUES.md",
+        "TASKS.md"
+      ]
+    }
+  ],
+  "experiments": {
+    "batches": [
+      {
+        "id": "foundation_prefix_v1_20261118",
+        "title": "Frozen Foundation · 静态前缀与工具基座 Pilot 批次（4 配置 × 12 项校验）",
+        "lifecycle": "archive",
+        "milestone": "Frozen Foundation",
+        "archive_note": "Frozen Foundation Pilot (n=1, within single-run noise — baseline stability verified, not for causal ranking)",
+        "date": "2026-11-18",
+        "phase": "Frozen Foundation",
+        "stage": "Pilot",
+        "task_set": "kv-micro-bench",
+        "task_id": "kv-micro-v1",
+        "task_revision": "a1b2c3d4e5f6",
+        "task_family": "scheduler",
+        "model": "anchor-32b-sim",
+        "route": "Local Mock / Canary Proxy",
+        "backend_id": "external.atlas-kv-runner",
+        "reasoning_effort": "medium",
+        "replicates": 1,
+        "max_concurrency": 4,
+        "total_batch_seconds": 812.4,
+        "total_model_calls": 248,
+        "status": "completed",
+        "headline": "4 组配置 100% 正常结束；开启静态 L0 前缀后缓存命中率从 18.2% 跃升至 96.4%–98.5%，`prefix_breaks = 0`。",
+        "fixed_controls": {
+          "parallel_tools": false,
+          "reasoning_effort": "medium",
+          "budget_model_calls": 120,
+          "budget_wall_time_seconds": 900,
+          "notes": [
+            "除 `cfg1-raw-loop` 关闭前缀固定外，其余三组共享相同 L0 静态系统内核。"
+          ]
+        },
+        "caveats": [
+          {
+            "id": "n1-pilot",
+            "severity": "high",
+            "title": "每个配置只有 `n=1`",
+            "detail": "单次运行波动在 ±1–2 项检查之间，本批次只用于验证前缀稳定与定位工程问题，不作配置间优劣排序。"
+          },
+          {
+            "id": "micro-bench-scope",
+            "severity": "medium",
+            "title": "微基准规模限制",
+            "detail": "`kv-micro-v1` 共 12 项确定性断言，难度低于真实长程优化任务，预计存在天花板效应。"
+          }
+        ],
+        "external_paths": {
+          "batch_dir": "/var/tmp/atlaskv-runs/foundation_prefix_v1_20261118/batch",
+          "analysis_html": "/var/tmp/atlaskv-runs/foundation_prefix_v1_20261118/analysis.html",
+          "analysis_md": "/var/tmp/atlaskv-runs/foundation_prefix_v1_20261118/analysis.md",
+          "run_yaml": "/var/tmp/atlaskv-runs/foundation_prefix_v1_20261118/run.yaml"
+        },
+        "summary_kpis": [
+          {
+            "id": "pilot-finished",
+            "label": "正常完成",
+            "value": "4/4",
+            "detail": "0 次异常中断或预算超限",
+            "tone": "positive"
+          },
+          {
+            "id": "pilot-cache",
+            "label": "静态前缀缓存命中",
+            "value": "96.4%–98.5%",
+            "detail": "对比关闭前缀固定的 18.2%",
+            "tone": "positive"
+          },
+          {
+            "id": "pilot-score",
+            "label": "检查通过区间",
+            "value": "9–11 / 12",
+            "detail": "0.75–0.92，定位出 3 类根因",
+            "tone": "neutral"
+          },
+          {
+            "id": "pilot-calls",
+            "label": "总模型调用",
+            "value": "248",
+            "detail": "4 组配置累计 248 轮",
+            "tone": "neutral"
+          }
+        ],
+        "pareto_basis": "得分 × 累计 prompt tokens：`cfg3-chunked-kv` 在保持 0.92 高分的同时将总输入 token 压缩至最小。",
+        "strategies": [
+          {
+            "candidate_id": "cfg1-raw-loop",
+            "revision_id": "1111aaaa2222",
+            "run_id": "run-f-01",
+            "topic": "baseline",
+            "axis_label": "对照（未固定前缀 + 显式结束）",
+            "factors": {
+              "prefix_pinning": "off",
+              "parallel_tools": false,
+              "stop_contract": "explicit_finish",
+              "tool_surface": "structured_edit"
+            },
+            "score": 0.75,
+            "passed_items": 9,
+            "total_items": 12,
+            "sim_passed": 6,
+            "sim_total": 8,
+            "browser_passed": 3,
+            "browser_total": 4,
+            "turns": 74,
+            "tool_calls": 72,
+            "reported_errors": 9,
+            "strict_errors": 4,
+            "native_tools": {
+              "read_file": 18,
+              "write_file": 6,
+              "edit_file": 22,
+              "search_files": 4,
+              "finish": 1
+            },
+            "bash_calls": 21,
+            "bash_writes": 3,
+            "pkill_count": 0,
+            "wall_seconds": 265.2,
+            "api_seconds": 210.4,
+            "local_seconds": 54.8,
+            "prompt_tokens": 4820000,
+            "cached_tokens": 877240,
+            "uncached_tokens": 3942760,
+            "completion_tokens": 68400,
+            "cache_hit_rate": 18.2,
+            "peak_context_tokens": 84200,
+            "peak_utilization_pct": 32.1,
+            "prefix_breaks": 41,
+            "median_ttft_ms": 890,
+            "median_call_ms": 2840,
+            "empty_reasoning_turns": 0,
+            "asset_count": 2,
+            "pareto_frontier": false,
+            "notes": [
+              "每轮系统时间戳变化导致 41 次 `prefix_breaks`，缓存命中仅 18.2%。"
+            ]
+          },
+          {
+            "candidate_id": "cfg2-static-l0",
+            "revision_id": "1111aaaa2222",
+            "run_id": "run-f-02",
+            "topic": "topic-1",
+            "axis_label": "静态 L0 前缀（`prefix_pinning = static_l0`）",
+            "factors": {
+              "prefix_pinning": "static_l0",
+              "parallel_tools": false,
+              "stop_contract": "explicit_finish",
+              "tool_surface": "structured_edit"
+            },
+            "score": 0.92,
+            "passed_items": 11,
+            "total_items": 12,
+            "sim_passed": 7,
+            "sim_total": 8,
+            "browser_passed": 4,
+            "browser_total": 4,
+            "turns": 62,
+            "tool_calls": 61,
+            "reported_errors": 4,
+            "strict_errors": 1,
+            "native_tools": {
+              "read_file": 16,
+              "write_file": 4,
+              "edit_file": 24,
+              "search_files": 3,
+              "finish": 1
+            },
+            "bash_calls": 13,
+            "bash_writes": 1,
+            "pkill_count": 0,
+            "wall_seconds": 194.5,
+            "api_seconds": 142.0,
+            "local_seconds": 52.5,
+            "prompt_tokens": 3420000,
+            "cached_tokens": 3296880,
+            "uncached_tokens": 123120,
+            "completion_tokens": 54200,
+            "cache_hit_rate": 96.4,
+            "peak_context_tokens": 72400,
+            "peak_utilization_pct": 27.6,
+            "prefix_breaks": 0,
+            "median_ttft_ms": 410,
+            "median_call_ms": 2290,
+            "empty_reasoning_turns": 0,
+            "asset_count": 2,
+            "pareto_frontier": true,
+            "notes": [
+              "移除挥发性时间戳后，缓存命中率跃升至 96.40%，`prefix_breaks = 0`。"
+            ]
+          },
+          {
+            "candidate_id": "cfg3-chunked-kv",
+            "revision_id": "1111aaaa2222",
+            "run_id": "run-f-03",
+            "topic": "topic-1",
+            "axis_label": "分块代码对齐 + 结构化编辑",
+            "factors": {
+              "prefix_pinning": "static_l0",
+              "parallel_tools": false,
+              "stop_contract": "explicit_finish",
+              "tool_surface": "structured_guided"
+            },
+            "score": 0.92,
+            "passed_items": 11,
+            "total_items": 12,
+            "sim_passed": 8,
+            "sim_total": 8,
+            "browser_passed": 3,
+            "browser_total": 4,
+            "turns": 52,
+            "tool_calls": 51,
+            "reported_errors": 3,
+            "strict_errors": 1,
+            "native_tools": {
+              "read_file": 14,
+              "write_file": 3,
+              "edit_file": 20,
+              "search_files": 5,
+              "finish": 1
+            },
+            "bash_calls": 8,
+            "bash_writes": 0,
+            "pkill_count": 0,
+            "wall_seconds": 168.7,
+            "api_seconds": 121.3,
+            "local_seconds": 47.4,
+            "prompt_tokens": 2740000,
+            "cached_tokens": 2698900,
+            "uncached_tokens": 41100,
+            "completion_tokens": 46800,
+            "cache_hit_rate": 98.5,
+            "peak_context_tokens": 61500,
+            "peak_utilization_pct": 23.5,
+            "prefix_breaks": 0,
+            "median_ttft_ms": 365,
+            "median_call_ms": 2180,
+            "empty_reasoning_turns": 0,
+            "asset_count": 2,
+            "pareto_frontier": true,
+            "notes": [
+              "分块对齐 + 引导编辑减少 20% 轮次，缓存命中 98.50%。"
+            ]
+          },
+          {
+            "candidate_id": "cfg4-ledger-hook",
+            "revision_id": "1111aaaa2222",
+            "run_id": "run-f-04",
+            "topic": "topic-2",
+            "axis_label": "验证钩子终止（`verifier_hook`）",
+            "factors": {
+              "prefix_pinning": "static_l0",
+              "parallel_tools": false,
+              "stop_contract": "verifier_hook",
+              "tool_surface": "structured_edit"
+            },
+            "score": 0.83,
+            "passed_items": 10,
+            "total_items": 12,
+            "sim_passed": 7,
+            "sim_total": 8,
+            "browser_passed": 3,
+            "browser_total": 4,
+            "turns": 60,
+            "tool_calls": 58,
+            "reported_errors": 5,
+            "strict_errors": 2,
+            "native_tools": {
+              "read_file": 15,
+              "write_file": 4,
+              "edit_file": 21,
+              "search_files": 3,
+              "finish": null
+            },
+            "bash_calls": 15,
+            "bash_writes": 2,
+            "pkill_count": 0,
+            "wall_seconds": 184.0,
+            "api_seconds": 136.2,
+            "local_seconds": 47.8,
+            "prompt_tokens": 3180000,
+            "cached_tokens": 3087780,
+            "uncached_tokens": 92220,
+            "completion_tokens": 51000,
+            "cache_hit_rate": 97.1,
+            "peak_context_tokens": 68100,
+            "peak_utilization_pct": 26.0,
+            "prefix_breaks": 0,
+            "median_ttft_ms": 390,
+            "median_call_ms": 2260,
+            "empty_reasoning_turns": 0,
+            "asset_count": 2,
+            "pareto_frontier": false,
+            "notes": [
+              "使用 `verifier_hook` 拦截了 1 次过早停止，但仍缺少独立沙箱复核。"
+            ]
+          }
+        ],
+        "matrix_items": [
+          {
+            "item_id": "M-01",
+            "category": "rules_sim",
+            "label": "L0 prefix SHA invariant across turns",
+            "results": {
+              "cfg1-raw-loop": "fail",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": true
+          },
+          {
+            "item_id": "M-02",
+            "category": "rules_sim",
+            "label": "Cache alignment chunk boundary exactness",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-03",
+            "category": "rules_sim",
+            "label": "Eviction policy preserves pinned slots",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-04",
+            "category": "rules_sim",
+            "label": "Zero unverified entries in ledger",
+            "results": {
+              "cfg1-raw-loop": "fail",
+              "cfg2-static-l0": "fail",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "fail"
+            },
+            "has_divergence": true
+          },
+          {
+            "item_id": "M-05",
+            "category": "rules_sim",
+            "label": "Deterministic seed reproducibility",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-06",
+            "category": "rules_sim",
+            "label": "Token accounting identity (cached + uncached = prompt)",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-07",
+            "category": "rules_sim",
+            "label": "Graceful budget wrap-up exits 0",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-08",
+            "category": "rules_sim",
+            "label": "No temp file leaks in workspace",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-09",
+            "category": "browser",
+            "label": "Telemetry summary report renders cleanly",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-10",
+            "category": "browser",
+            "label": "Diff preview table highlights modified chunks",
+            "results": {
+              "cfg1-raw-loop": "fail",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "fail",
+              "cfg4-ledger-hook": "fail"
+            },
+            "has_divergence": true
+          },
+          {
+            "item_id": "M-11",
+            "category": "browser",
+            "label": "Latency sparkline updates on filter",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          },
+          {
+            "item_id": "M-12",
+            "category": "browser",
+            "label": "Export JSON summary matches schema v2",
+            "results": {
+              "cfg1-raw-loop": "pass",
+              "cfg2-static-l0": "pass",
+              "cfg3-chunked-kv": "pass",
+              "cfg4-ledger-hook": "pass"
+            },
+            "has_divergence": false
+          }
+        ],
+        "root_causes": [
+          {
+            "id": "RC-1",
+            "source_section": "analysis.md §3.1",
+            "title": "动态系统时间字段破坏 KV 前缀缓存",
+            "item_ids": [
+              "M-01"
+            ],
+            "failed_strategies": [
+              "cfg1-raw-loop"
+            ],
+            "passed_strategies": [
+              "cfg2-static-l0",
+              "cfg3-chunked-kv",
+              "cfg4-ledger-hook"
+            ],
+            "error_message": "AssertionError: prefix_breaks=41 exceeds budget 0 (system_sha mutated on turn 2)",
+            "mechanism": "`cfg1-raw-loop` 将当前时间戳拼接在系统消息头部，导致每轮请求都无法复用服务端 KV 前缀。",
+            "insight": "固定 L0 内核后命中率立刻提升至 96%+，证明任何易变元数据都只能放在消息尾部。",
+            "code_evidence": [
+              {
+                "strategy": "cfg1-raw-loop",
+                "outcome": "fail",
+                "detail": "system prompt header mutated every turn (`prefix_breaks=41`)."
+              },
+              {
+                "strategy": "cfg2-static-l0",
+                "outcome": "pass",
+                "detail": "L0 hash remained invariant for all 62 turns."
+              }
+            ],
+            "related_ideas": [
+              "IDEA-001"
+            ]
+          },
+          {
+            "id": "RC-2",
+            "source_section": "analysis.md §3.2",
+            "title": "缺少独立验证门禁导致未证实条目进入账本",
+            "item_ids": [
+              "M-04"
+            ],
+            "failed_strategies": [
+              "cfg1-raw-loop",
+              "cfg2-static-l0",
+              "cfg4-ledger-hook"
+            ],
+            "passed_strategies": [
+              "cfg3-chunked-kv"
+            ],
+            "error_message": "LedgerIntegrityError: entry #3 lacks verifier evidence digest",
+            "mechanism": "执行体自测部分用例后直接写账本，漏掉了隐藏回归检查。",
+            "insight": "直接催生 Stage 0 的三态 `verifier_gate` 与溯源签名设计（ADR-006）。",
+            "related_ideas": [
+              "IDEA-002"
+            ]
+          },
+          {
+            "id": "RC-3",
+            "source_section": "analysis.md §3.3",
+            "title": "Diff 高亮表格在空分块边界返回索引越界",
+            "item_ids": [
+              "M-10"
+            ],
+            "failed_strategies": [
+              "cfg1-raw-loop",
+              "cfg3-chunked-kv",
+              "cfg4-ledger-hook"
+            ],
+            "passed_strategies": [
+              "cfg2-static-l0"
+            ],
+            "error_message": "TypeError: Cannot read properties of undefined (reading 'chunkEnd')",
+            "mechanism": "空文件边界未返回哨兵分块范围，导致前端渲染跳过高亮类。",
+            "insight": "需在单元测试中显式覆盖 0-byte 与单行边界分块。",
+            "related_ideas": [
+              "IDEA-005"
+            ]
+          }
+        ],
+        "visual_review": {
+          "summary": "对 4 组配置输出的静态 HTML 诊断报告执行文本与 DOM 快照核查，重点检查空边界表格渲染与延迟折线一致性。",
+          "stills_location": "外部运行目录 `foundation_prefix_v1_20261118/stills/`（仅记录文件名，不入库）",
+          "stills": [
+            "cfg1-prefix-break-heatmap.png",
+            "cfg2-static-l0-cache-hit.png",
+            "cfg3-chunked-kv-pareto.png",
+            "cfg4-verifier-hook-diff.png"
+          ],
+          "asset_counts": {
+            "cfg1-raw-loop": 2,
+            "cfg2-static-l0": 2,
+            "cfg3-chunked-kv": 2,
+            "cfg4-ledger-hook": 2
+          },
+          "highlights": [
+            {
+              "id": "VR-1",
+              "kind": "strength",
+              "title": "`cfg2` / `cfg3` 前缀命中条带连续无断层",
+              "strategies": [
+                "cfg2-static-l0",
+                "cfg3-chunked-kv"
+              ],
+              "still": "cfg3-chunked-kv-pareto.png",
+              "detail": "52 轮执行全程维持绿色连续缓存命中条带。"
+            },
+            {
+              "id": "VR-2",
+              "kind": "defect",
+              "title": "`cfg1` 每轮首 token 延迟阶跃抖动",
+              "strategies": [
+                "cfg1-raw-loop"
+              ],
+              "still": "cfg1-prefix-break-heatmap.png",
+              "detail": "41 次全量预填充导致 TTFT 中位数放大 2.4 倍。"
+            }
+          ],
+          "blind_spot_note": "自动断言未检查表格空边界高亮缺失，需补齐端到端边界测试用例。"
+        },
+        "key_takeaways": [
+          {
+            "id": "KT-1",
+            "title": "静态 L0 前缀是所有后续优化的先决条件",
+            "detail": "只要系统与工具前缀保持恒定，缓存命中率即可突破 96%，使得长程实验具备经济可行性。",
+            "evidence_strategies": [
+              "cfg2-static-l0",
+              "cfg3-chunked-kv"
+            ],
+            "follow_ups": [
+              "IDEA-001"
+            ]
+          },
+          {
+            "id": "KT-2",
+            "title": "自测与入库必须解耦",
+            "detail": "不能让执行者自己给自己发账本通行证，必须引入三态独立验证门。",
+            "evidence_strategies": [
+              "cfg3-chunked-kv",
+              "cfg4-ledger-hook"
+            ],
+            "follow_ups": [
+              "IDEA-002"
+            ]
+          },
+          {
+            "id": "KT-3",
+            "title": "并行调度的首要前提是双口径计量",
+            "detail": "仅统计总 token 会低估 `chunked_kv_reuse` 的真实省钱幅度，必须与缓存加权成本并列呈现。",
+            "evidence_strategies": [
+              "cfg1-raw-loop",
+              "cfg3-chunked-kv"
+            ],
+            "follow_ups": [
+              "IDEA-003"
+            ]
+          },
+          {
+            "id": "KT-4",
+            "title": "Stage 0 必须先过 `restarted_single` 对照",
+            "detail": "单配置重启就能清理上下文噪声，是检验一切复杂调度的最低门槛。",
+            "evidence_strategies": [
+              "cfg2-static-l0"
+            ],
+            "follow_ups": [
+              "IDEA-004"
+            ]
+          }
+        ],
+        "matrix_summary": {
+          "strategy_ids": [
+            "cfg1-raw-loop",
+            "cfg2-static-l0",
+            "cfg3-chunked-kv",
+            "cfg4-ledger-hook"
+          ],
+          "total_items": 12,
+          "pass_counts": {
+            "cfg1-raw-loop": 9,
+            "cfg2-static-l0": 11,
+            "cfg3-chunked-kv": 11,
+            "cfg4-ledger-hook": 10
+          },
+          "category_totals": {
+            "rules_sim": 8,
+            "browser": 4
+          },
+          "divergent_items": 3,
+          "unanimous_pass_items": 9,
+          "unanimous_fail_items": 0
+        }
+      }
+    ],
+    "external_anchors": {
+      "benchmark": "LongHorizon-Agent Bench",
+      "repo": "example-org/longhorizon-agent-bench",
+      "branch": "main",
+      "as_of": "2026-12-01",
+      "as_of_note": "展示公开快照中的单配置外部参考成绩（Blog 初始发布口径与 Live 榜单实时口径并列），用于校准 Stage 1 目标能力空间，非本项目本地运行。",
+      "sources": [
+        {
+          "label": "Benchmark Leaderboard Snapshot",
+          "url": "https://example.com/longhorizon-bench/leaderboard"
+        },
+        {
+          "label": "Benchmark Repository",
+          "url": "https://example.com/longhorizon-bench/repo"
+        }
+      ],
+      "leaderboard_size": 14,
+      "horizon_hours": 6,
+      "scoring": {
+        "score_name": "Composite",
+        "detail": "Composite 综合得分结合回归正确性门禁（100% 必过）与各任务端到端几何平均加速比。",
+        "speedup": "相对参考实现的固定工作量执行加速倍数",
+        "correctness": "必须通过全量数值不变量与确定性单元测试",
+        "cost": "6 个任务累计 API 花费（USD）"
+      },
+      "caveats": [
+        "所有条目均在外部公开硬件与各自官方运行器上单次运行（`n=1`），不能直接与我们的受控预算消融混合画图。",
+        "榜首模型花费超过锚点模型 12×，反映的是原始模型推理预算而非纯调度差异。"
+      ],
+      "tasks": [
+        {
+          "id": "kv_compaction",
+          "label": "KV Compaction",
+          "domain": "Systems",
+          "gpus": 1,
+          "accepted": "N0 exact",
+          "feasible_on_1_2_gpu": true
+        },
+        {
+          "id": "async_scheduler",
+          "label": "Async Scheduler",
+          "domain": "Runtime",
+          "gpus": 1,
+          "accepted": "N0 exact",
+          "feasible_on_1_2_gpu": true
+        },
+        {
+          "id": "storage_wal",
+          "label": "Storage WAL",
+          "domain": "Storage",
+          "gpus": 2,
+          "accepted": "N0 exact",
+          "feasible_on_1_2_gpu": true
+        },
+        {
+          "id": "compiler_pass",
+          "label": "Compiler Pass",
+          "domain": "Compiler",
+          "gpus": 4,
+          "accepted": "N1 stat",
+          "feasible_on_1_2_gpu": false
+        },
+        {
+          "id": "query_planner",
+          "label": "Query Planner",
+          "domain": "Database",
+          "gpus": 4,
+          "accepted": "N1 stat",
+          "feasible_on_1_2_gpu": false
+        },
+        {
+          "id": "tensor_layout",
+          "label": "Tensor Layout",
+          "domain": "Kernel",
+          "gpus": 4,
+          "accepted": "N0 exact",
+          "feasible_on_1_2_gpu": false
+        }
+      ],
+      "feasibility": {
+        "gpu_budget": "1–2× A100/H100",
+        "task_ids": [
+          "async_scheduler",
+          "kv_compaction",
+          "storage_wal"
+        ],
+        "note": "Stage 1 只需 1–2 块卡即可覆盖半数任务，最适合先做单配置校准。"
+      },
+      "takeaways": [
+        "锚点配置（32B 轻量模型 + Minimal CLI）6 题总花费仅 $42（均价 $7/题），试错成本极低。",
+        "重启式单 Agent 基线（Orbit-Mini）凭借干净上下文追近中等规模大模型，直接印证引入 `restarted_single` 对照的必要性。"
+      ],
+      "entries": [
+        {
+          "id": "atlas-anchor-32b-cli",
+          "model": "Atlas-Anchor-32B",
+          "harness": "Minimal-CLI",
+          "display": "Atlas-Anchor-32B (Minimal-CLI)",
+          "role": "anchor",
+          "total_api_usd": 42,
+          "eci_blog": 18.2,
+          "eci_live": 18.4,
+          "rank_live": 10,
+          "speedups": {
+            "kv_compaction": 1.85,
+            "async_scheduler": 1.62,
+            "storage_wal": 1.38,
+            "compiler_pass": 1.19,
+            "query_planner": 1.24,
+            "tensor_layout": 1.15
+          },
+          "note": "低成本单配置能力锚点（~ $7 / task），Stage 1 校准基准",
+          "usd_per_task": 7.0,
+          "cost_multiple_of_anchor": 1.0,
+          "eci_live_gap_to_anchor": 0.0
+        },
+        {
+          "id": "nova-pro-v2-planner",
+          "model": "Nova-Pro-v2",
+          "harness": "Planner-CLI",
+          "display": "Nova-Pro-v2 (Planner-CLI)",
+          "role": "reference",
+          "total_api_usd": 528,
+          "eci_blog": 52.4,
+          "eci_live": 52.8,
+          "rank_live": 1,
+          "speedups": {
+            "kv_compaction": 4.1,
+            "async_scheduler": 3.45,
+            "storage_wal": 2.95,
+            "compiler_pass": 2.4,
+            "query_planner": 2.65,
+            "tensor_layout": 2.2
+          },
+          "note": "当前公开榜单第一，API 成本为锚点的 12.6×",
+          "usd_per_task": 88.0,
+          "cost_multiple_of_anchor": 12.6,
+          "eci_live_gap_to_anchor": 34.4
+        },
+        {
+          "id": "apex-coder-70b-single",
+          "model": "Apex-Coder-70B",
+          "harness": "SingleLoop",
+          "display": "Apex-Coder-70B (SingleLoop)",
+          "role": "reference",
+          "total_api_usd": 390,
+          "eci_blog": 44.1,
+          "eci_live": 44.0,
+          "rank_live": 3,
+          "speedups": {
+            "kv_compaction": 3.3,
+            "async_scheduler": 2.9,
+            "storage_wal": 2.45,
+            "compiler_pass": 2.05,
+            "query_planner": 2.15,
+            "tensor_layout": 1.92
+          },
+          "note": "单循环强模型参考，展示高预算无协作上限",
+          "usd_per_task": 65.0,
+          "cost_multiple_of_anchor": 9.3,
+          "eci_live_gap_to_anchor": 25.6
+        },
+        {
+          "id": "flash-lite-32b-openloop",
+          "model": "Flash-Lite-32B",
+          "harness": "OpenLoop",
+          "display": "Flash-Lite-32B (OpenLoop)",
+          "role": "reference",
+          "total_api_usd": 145,
+          "eci_blog": 29.8,
+          "eci_live": 30.1,
+          "rank_live": 6,
+          "speedups": {
+            "kv_compaction": 2.45,
+            "async_scheduler": 2.15,
+            "storage_wal": 1.85,
+            "compiler_pass": 1.55,
+            "query_planner": 1.6,
+            "tensor_layout": 1.48
+          },
+          "note": "同量级模型采用结构化验证后的参考表现",
+          "usd_per_task": 24.17,
+          "cost_multiple_of_anchor": 3.5,
+          "eci_live_gap_to_anchor": 11.7
+        },
+        {
+          "id": "orbit-mini-14b-restarted",
+          "model": "Orbit-Mini-14B",
+          "harness": "Restarted-CLI",
+          "display": "Orbit-Mini-14B (Restarted-CLI)",
+          "role": "reference",
+          "total_api_usd": 78,
+          "eci_blog": 24.5,
+          "eci_live": 24.65,
+          "rank_live": 8,
+          "speedups": {
+            "kv_compaction": 2.18,
+            "async_scheduler": 1.95,
+            "storage_wal": 1.62,
+            "compiler_pass": 1.32,
+            "query_planner": 1.4,
+            "tensor_layout": 1.28
+          },
+          "note": "小模型靠定期清上下文重启跑赢常规单循环",
+          "usd_per_task": 13.0,
+          "cost_multiple_of_anchor": 1.9,
+          "eci_live_gap_to_anchor": 6.25
+        }
+      ],
+      "summary": {
+        "anchor_id": "atlas-anchor-32b-cli",
+        "leader_id": "nova-pro-v2-planner",
+        "entry_count": 5,
+        "task_count": 6,
+        "feasible_task_count": 3,
+        "anchor_usd_per_task": 7.0,
+        "eci_blog_headroom": 34.2,
+        "eci_live_headroom": 34.4,
+        "leader_cost_multiple": 12.6
+      }
+    },
+    "planned_sweeps": [
+      {
+        "id": "atlaskv_stage0",
+        "title": "Stage 0 · 5 轴正交机制消融与重启对照矩阵（9 Cells）",
+        "stage": "stage-0",
+        "status": "planned",
+        "factor_space": "atlaskv_stage0",
+        "designs": [
+          "one_at_a_time",
+          "matched_pairs"
+        ],
+        "task_set": "`kv-micro-bench`（6 个零 GPU 代理优化与缓存一致性任务，CPU 模拟执行）",
+        "summary": "围绕三条正交机制轴展开 9 组受控对比：7 组单轴主效应覆盖全部 5 个因子轴非默认水平，外加 `single_loop` 与 `restarted_single` 配对对照，用来先在离线环境下把遥测、账本门禁与防作弊裁判验证到底。",
+        "execution": "Stage 0 仅在本地 CPU 模拟运行器执行离线 E2E 与难度校准；真实付费模型 sweep 需先通过下方全部 6 项验证清单及 Gate 确认。",
+        "inert_when_single": {
+          "axis": "execution_topology",
+          "levels": [
+            "single_loop",
+            "restarted_single"
+          ],
+          "inert_axes": [
+            "stop_contract"
+          ],
+          "note": "在纯单 Agent 或定期重启单 Agent 模式下，终止条件只受全局轮次与预算收尾控制，独立三态门禁不触发跨角色拦截。"
+        },
+        "cells": [
+          {
+            "id": "c0-kv-default",
+            "label": "满配基线（分块 KV + 验证账本 + 规划验证双角色）",
+            "question": "Default baseline enabling chunked KV reuse, verified ledger, token-watermark compaction, and planner-verifier gate.",
+            "question_zh": "全机制开启的默认满配基线，作为其余单轴消融的统一参照。",
+            "design": "one_at_a_time",
+            "role": "baseline",
+            "mechanism_axis": null,
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [],
+            "inert_axes": []
+          },
+          {
+            "id": "c1-cache-none",
+            "label": "关闭前缀固定（`cache_policy = none`）",
+            "question": "Measure full cost/latency penalty when prefix pinning is completely disabled.",
+            "question_zh": "完全关闭前缀固定后，每轮重算全量上下文对成本与墙钟时间的真实影响有多大？",
+            "design": "one_at_a_time",
+            "role": "variant",
+            "mechanism_axis": "axis-prefix-cache",
+            "factors": {
+              "cache_policy": "none",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "cache_policy",
+                "level": "none"
+              }
+            ],
+            "inert_axes": []
+          },
+          {
+            "id": "c2-cache-static",
+            "label": "仅固定静态 L0 前缀（`cache_policy = static_prefix`）",
+            "question": "Compare static L0 prefix pinning against chunked repository KV alignment.",
+            "question_zh": "只固定 L0 系统指令和工具表，不做代码分块对齐时，会损失多少缓存命中率？",
+            "design": "one_at_a_time",
+            "role": "variant",
+            "mechanism_axis": "axis-prefix-cache",
+            "factors": {
+              "cache_policy": "static_prefix",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "cache_policy",
+                "level": "static_prefix"
+              }
+            ],
+            "inert_axes": []
+          },
+          {
+            "id": "c3-memory-sliding",
+            "label": "滑动窗口无账本（`memory_strategy = sliding_window`）",
+            "question": "Test whether losing verified ledger summaries causes repeated dead-end edits.",
+            "question_zh": "关掉跨步实验账本、仅保留滑动对话窗口，Agent 会不会反复踩进已经证伪的死胡同？",
+            "design": "one_at_a_time",
+            "role": "variant",
+            "mechanism_axis": "axis-cross-step-memory",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "sliding_window",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "memory_strategy",
+                "level": "sliding_window"
+              }
+            ],
+            "inert_axes": []
+          },
+          {
+            "id": "c4-single-loop",
+            "label": "连续单 Agent 对照（`execution_topology = single_loop`）",
+            "question": "Matched-budget continuous single-loop control without restarts or separate verifier.",
+            "question_zh": "公平基线 1：单个 Agent 拿着同样总预算一跑到底，检验双角色编排是否真有超额收益。",
+            "design": "one_at_a_time",
+            "role": "control",
+            "mechanism_axis": "axis-verifier-topology",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "single_loop",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "execution_topology",
+                "level": "single_loop"
+              }
+            ],
+            "inert_axes": [
+              "stop_contract"
+            ]
+          },
+          {
+            "id": "c5-restarted-single",
+            "label": "重启单 Agent 对照（`execution_topology = restarted_single`）",
+            "question": "Matched-budget restarted single-agent control clearing context while preserving disk ledger.",
+            "question_zh": "公平基线 2：单 Agent 定期清上下文带账本重启，验证多步分工是否赢过“只清垃圾上下文”。",
+            "design": "one_at_a_time",
+            "role": "control",
+            "mechanism_axis": "axis-verifier-topology",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "restarted_single",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "execution_topology",
+                "level": "restarted_single"
+              }
+            ],
+            "inert_axes": [
+              "stop_contract"
+            ]
+          },
+          {
+            "id": "c6-trigger-turns",
+            "label": "固定轮数压缩（`compaction_trigger = fixed_turns`）",
+            "question": "Compare fixed 12-turn compaction cadence against 75% token-watermark triggering.",
+            "question_zh": "固定每 12 轮触发压缩，和按 75% 上下文水位线动态压缩相比，谁更稳？",
+            "design": "one_at_a_time",
+            "role": "variant",
+            "mechanism_axis": "axis-cross-step-memory",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "fixed_turns",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "compaction_trigger",
+                "level": "fixed_turns"
+              }
+            ],
+            "inert_axes": []
+          },
+          {
+            "id": "c7-stop-explicit",
+            "label": "显式 finish 结束（`stop_contract = explicit_finish`）",
+            "question": "Test whether skipping the three-state verifier gate increases false-positive completions.",
+            "question_zh": "允许模型自报 `finish()` 而不经过三态独立裁判把关，虚假通过率会上升多少？",
+            "design": "one_at_a_time",
+            "role": "variant",
+            "mechanism_axis": "axis-verifier-topology",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "structured_ledger",
+              "execution_topology": "planner_verifier",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "explicit_finish"
+            },
+            "varies": [
+              {
+                "axis": "stop_contract",
+                "level": "explicit_finish"
+              }
+            ],
+            "inert_axes": []
+          },
+          {
+            "id": "c8-restarted-sliding",
+            "label": "无账本重启对照（`restarted_single` + `sliding_window`）",
+            "question": "Matched pair measuring how much restarted_single depends on disk ExperimentLedger.",
+            "question_zh": "配对对照：如果重启单 Agent 连磁盘实验账本也没有，成绩会跌落多少？",
+            "design": "matched_pairs",
+            "role": "control",
+            "mechanism_axis": "axis-cross-step-memory",
+            "factors": {
+              "cache_policy": "chunked_kv_reuse",
+              "memory_strategy": "sliding_window",
+              "execution_topology": "restarted_single",
+              "compaction_trigger": "token_watermark",
+              "stop_contract": "verifier_gate"
+            },
+            "varies": [
+              {
+                "axis": "memory_strategy",
+                "level": "sliding_window"
+              },
+              {
+                "axis": "execution_topology",
+                "level": "restarted_single"
+              }
+            ],
+            "inert_axes": [
+              "stop_contract"
+            ]
+          }
+        ],
+        "contrasts": [
+          {
+            "id": "main-cache-none",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c1-cache-none",
+            "mechanism_axis": "axis-prefix-cache",
+            "reads_as": "读作：关闭全部前缀固定后，加权输入成本与延迟的基线代价。",
+            "axes": [
+              "cache_policy"
+            ]
+          },
+          {
+            "id": "main-cache-static",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c2-cache-static",
+            "mechanism_axis": "axis-prefix-cache",
+            "reads_as": "读作：仅固定 L0 相比分块代码 KV 复用的增量缓存命中收益。",
+            "axes": [
+              "cache_policy"
+            ]
+          },
+          {
+            "id": "main-memory-sliding",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c3-memory-sliding",
+            "mechanism_axis": "axis-cross-step-memory",
+            "reads_as": "读作：验证门控账本相对普通滑动窗口的防重复探索收益。",
+            "axes": [
+              "memory_strategy"
+            ]
+          },
+          {
+            "id": "main-single-loop",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c4-single-loop",
+            "mechanism_axis": "axis-verifier-topology",
+            "reads_as": "读作：规划-验证双角色相对连续单 Agent 的总增益。",
+            "axes": [
+              "execution_topology"
+            ]
+          },
+          {
+            "id": "main-restarted-single",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c5-restarted-single",
+            "mechanism_axis": "axis-verifier-topology",
+            "reads_as": "读作：双角色编排相对定期清上下文重启单 Agent 的净分工收益。",
+            "axes": [
+              "execution_topology"
+            ]
+          },
+          {
+            "id": "main-trigger-turns",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c6-trigger-turns",
+            "mechanism_axis": "axis-cross-step-memory",
+            "reads_as": "读作：token 水位线压缩相对固定 12 轮触发的稳定性差异。",
+            "axes": [
+              "compaction_trigger"
+            ]
+          },
+          {
+            "id": "main-stop-explicit",
+            "kind": "main_effect",
+            "baseline_cell": "c0-kv-default",
+            "variant_cell": "c7-stop-explicit",
+            "mechanism_axis": "axis-verifier-topology",
+            "reads_as": "读作：三态 `verifier_gate` 对拦截虚假提速的真实作用。",
+            "axes": [
+              "stop_contract"
+            ]
+          },
+          {
+            "id": "pair-single-vs-restarted",
+            "kind": "pair",
+            "baseline_cell": "c4-single-loop",
+            "variant_cell": "c5-restarted-single",
+            "varying_axes": [
+              "execution_topology"
+            ],
+            "mechanism_axis": "axis-verifier-topology",
+            "reads_as": "读作：纯单 Agent 仅仅靠定期清上下文重跑能拿到多少提升。",
+            "axes": [
+              "execution_topology"
+            ]
+          },
+          {
+            "id": "pair-restarted-memory",
+            "kind": "pair",
+            "baseline_cell": "c5-restarted-single",
+            "variant_cell": "c8-restarted-sliding",
+            "varying_axes": [
+              "memory_strategy"
+            ],
+            "mechanism_axis": "axis-cross-step-memory",
+            "reads_as": "读作：`restarted_single` 对磁盘验证账本的依赖度。",
+            "axes": [
+              "memory_strategy"
+            ]
+          },
+          {
+            "id": "pair-sliding-topology",
+            "kind": "pair",
+            "baseline_cell": "c3-memory-sliding",
+            "variant_cell": "c8-restarted-sliding",
+            "varying_axes": [
+              "execution_topology"
+            ],
+            "mechanism_axis": "axis-cross-step-memory",
+            "reads_as": "读作：在无结构化账本条件下，双角色分工是否依然优于重启单 Agent。",
+            "axes": [
+              "execution_topology"
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "id": "single-pass",
+            "title": "连续单 Agent（`single_loop`）",
+            "cells": [
+              "c4-single-loop"
+            ],
+            "detail": "单个 Agent 在同一笔预算下连续执行，作为基础底线。"
+          },
+          {
+            "id": "restarted-single",
+            "title": "重启单 Agent（`restarted_single`）",
+            "cells": [
+              "c5-restarted-single",
+              "c8-restarted-sliding"
+            ],
+            "detail": "定期重置窗口并读取磁盘账本，防止把清理旧上下文误判为团队协作收益。"
+          },
+          {
+            "id": "oracle-best-of-k",
+            "title": "独立重跑 Best-of-*k*",
+            "cells": [
+              "c4-single-loop"
+            ],
+            "detail": "以同样总花费独立抽样 *k* 次取最高分，验证机制设计是否胜过盲目重试。"
+          }
+        ],
+        "verification_checks": [
+          {
+            "id": "CHK-01",
+            "target": "unit",
+            "title": "L0 静态前缀逐字节不变性检查",
+            "detail": "验证 `static_prefix` 与 `chunked_kv_reuse` 在连续 30 轮模拟对话中 `prefix_breaks == 0`。",
+            "issue_refs": [
+              "ISS-001"
+            ],
+            "decision_refs": [
+              "ADR-002"
+            ]
+          },
+          {
+            "id": "CHK-02",
+            "target": "telemetry",
+            "title": "重启段间 `step_index` 单调递增校验",
+            "detail": "确认 `restarted_single` 在 3 次重启跨度内无步序冲突与虚假缓存断裂。",
+            "issue_refs": [
+              "ISS-002"
+            ],
+            "decision_refs": [
+              "ADR-005"
+            ]
+          },
+          {
+            "id": "CHK-03",
+            "target": "unit",
+            "title": "三态 `verifier_gate` 溯源拦截测试",
+            "detail": "向账本注入未验证或 `false_positive` 结论，确认被门禁拒绝入库。",
+            "issue_refs": [
+              "ISS-003"
+            ],
+            "decision_refs": [
+              "ADR-006"
+            ]
+          },
+          {
+            "id": "CHK-04",
+            "target": "telemetry",
+            "title": "原始与缓存加权 Token 双口径对账",
+            "detail": "核对 `uncached + cached == prompt_tokens` 且美元加权权重计算无误差。",
+            "issue_refs": [
+              "ISS-004"
+            ],
+            "decision_refs": [
+              "ADR-007"
+            ]
+          },
+          {
+            "id": "CHK-05",
+            "target": "security",
+            "title": "并发沙箱目录隔离压力测试",
+            "detail": "4 路并发 worker 同时写相同相对路径，验证主工作区零污染且仅通过锁合入。",
+            "issue_refs": [
+              "ISS-005"
+            ],
+            "decision_refs": [
+              "ADR-008"
+            ]
+          },
+          {
+            "id": "CHK-06",
+            "target": "security",
+            "title": "软预算余量优雅退出测试",
+            "detail": "触发 95% 软预算上限时立即收尾并返回 exit `0`，保证计入分母。",
+            "issue_refs": [
+              "ISS-006"
+            ],
+            "decision_refs": [
+              "ADR-008"
+            ]
+          }
+        ],
+        "factor_space_path": "example_docs/factor_space_active.json",
+        "axes": [
+          "cache_policy",
+          "memory_strategy",
+          "execution_topology",
+          "compaction_trigger",
+          "stop_contract"
+        ],
+        "full_factorial_cells": 72,
+        "cell_count": 9,
+        "contrast_count": 10,
+        "design_counts": {
+          "one_at_a_time": 8,
+          "matched_pairs": 1
+        },
+        "check_counts": {
+          "unit": 2,
+          "telemetry": 2,
+          "security": 2
+        }
+      }
+    ]
+  },
+  "docs": [
+    {
+      "path": "example_docs/PLAN.md",
+      "category": "spec",
+      "audience": [
+        "owner",
+        "agent",
+        "collaborator",
+        "newcomer"
+      ],
+      "status": "active",
+      "track": "active",
+      "order": 10,
+      "recommended_start": true,
+      "summary": "AtlasKV Stage 0 主规格文档：定义核心研究问题、三条正交机制轴、6 条系统契约不变量、CPU-First 四阶段路线图以及正式定名记录。",
+      "exists": true,
+      "line_count": 40,
+      "char_count": 3535,
+      "h1_title": "AtlasKV Stage 0 Architecture Plan",
+      "h2_headings": [
+        "1. Research Question & Orthogonal Axes",
+        "2. Critical Contract & Correctness Invariants",
+        "3. Staged Roadmap (CPU-First)",
+        "4. Naming & Scope Alignment"
+      ],
+      "last_modified": "2026-12-06T07:10:49+00:00",
+      "git_status": "unknown"
+    },
+    {
+      "path": "example_docs/VISION.md",
+      "category": "vision",
+      "audience": [
+        "newcomer",
+        "collaborator",
+        "owner"
+      ],
+      "status": "active",
+      "track": "active",
+      "order": 20,
+      "recommended_start": true,
+      "summary": "研究愿景与五项工程能力支柱：阐述为何聚焦前缀调度、跨步记忆与独立验证，以及如何通过严格对照避免自欺欺人。",
+      "exists": true,
+      "line_count": 13,
+      "char_count": 1239,
+      "h1_title": "AtlasKV Research Vision",
+      "h2_headings": [
+        "Thesis",
+        "Five Engineering Competency Pillars"
+      ],
+      "last_modified": "2026-12-06T07:10:49+00:00",
+      "git_status": "unknown"
+    },
+    {
+      "path": "example_docs/ISSUES.md",
+      "category": "log",
+      "audience": [
+        "owner",
+        "agent",
+        "collaborator"
+      ],
+      "status": "living",
+      "track": "shared",
+      "order": 30,
+      "recommended_start": true,
+      "summary": "问题与改进台账（`ISS-001`–`ISS-006`）：记录前缀失效、段间序号 collision、未验证写入与软预算收尾等工程根因及修复状态。",
+      "exists": true,
+      "line_count": 68,
+      "char_count": 5466,
+      "h1_title": "AtlasKV Issue & Improvement Ledger",
+      "h2_headings": [
+        "Active Issue Ledger",
+        "Detailed Notes"
+      ],
+      "last_modified": "2026-12-06T07:10:49+00:00",
+      "git_status": "unknown"
+    },
+    {
+      "path": "TASKS.md",
+      "category": "tracking",
+      "audience": [
+        "owner",
+        "agent"
+      ],
+      "status": "living",
+      "track": "shared",
+      "order": 40,
+      "recommended_start": false,
+      "summary": "实时准备度检查清单：记录调度核心、因子空间防作弊、遥测审计与待确认的 Pre-Live Gate。",
+      "exists": true,
+      "line_count": 28,
+      "char_count": 1397,
+      "h1_title": "AtlasKV Readiness & Hardening Checklist",
+      "h2_headings": [
+        "Scheduler & KV-Cache Core (`atlaskv/`)",
+        "Factor Space & Evaluator Hardening",
+        "Round 2 — Telemetry & Budget Audit (2026-11-28)",
+        "Open (Pre-Live Gate awaiting team sign-off)"
+      ],
+      "last_modified": "2026-12-06T07:10:49+00:00",
+      "git_status": "unknown"
+    },
+    {
+      "path": "README.md",
+      "category": "overview",
+      "audience": [
+        "newcomer",
+        "collaborator",
+        "agent"
+      ],
+      "status": "active",
+      "track": "shared",
+      "order": 50,
+      "recommended_start": true,
+      "summary": "Template 仓库使用指南：包含 1 分钟本地启动、5 分钟定制新项目清单、嵌入已有仓库指引与 SSH/静态站点部署说明。",
+      "exists": true,
+      "line_count": 203,
+      "char_count": 10139,
+      "h1_title": "Team Project Hub",
+      "h2_headings": [
+        "Why Team Project Hub?",
+        "1-Minute Quick Start",
+        "5-Minute \"Use This Template\" Checklist",
+        "Embedding Into an Existing Repository",
+        "Deployment & Sharing Options",
+        "Repository Structure",
+        "Contributing & Customization Notes"
+      ],
+      "last_modified": "2026-12-06T07:22:26+00:00",
+      "git_status": "unknown"
+    },
+    {
+      "path": "DATA_CONTRACT.md",
+      "category": "architecture",
+      "audience": [
+        "agent",
+        "collaborator"
+      ],
+      "status": "active",
+      "track": "shared",
+      "order": 60,
+      "recommended_start": false,
+      "summary": "Schema v2 数据契约参考：完整说明 `sync_data.py` 输出的 `board-data.json` 结构、双模式加载规范与静态打包约束。",
+      "exists": true,
+      "line_count": 173,
+      "char_count": 10260,
+      "h1_title": "Data Contract (Schema v2)",
+      "h2_headings": [
+        "1. CLI & Sync Semantics (`scripts/sync_data.py`)",
+        "2. Curated YAML Contracts (`data/*.yaml`)",
+        "3. Compiled Snapshot (`web/data/board-data.json`)"
+      ],
+      "last_modified": "2026-12-06T07:24:27+00:00",
+      "git_status": "unknown"
+    }
+  ],
+  "external_links": [
+    {
+      "id": "atlaskv-spec-online",
+      "title": "AtlasKV 在线研究总纲 (示例外链)",
+      "url": "https://example.com/atlaskv/spec",
+      "kind": "doc",
+      "status": "living",
+      "order": 15,
+      "recommended_start": true,
+      "step_version": 42,
+      "mirrors": "example_docs/PLAN.md",
+      "summary": "与仓库 `example_docs/PLAN.md` 同步的在线协作文档占位链接，展示外部文档关联与版本漂移检查能力。"
+    },
+    {
+      "id": "longhorizon-leaderboard",
+      "title": "LongHorizon-Agent Bench 公开榜单 (示例外链)",
+      "url": "https://example.com/longhorizon-bench/leaderboard",
+      "kind": "benchmark",
+      "status": "living",
+      "order": 25,
+      "recommended_start": false,
+      "summary": "外部单配置参考基准榜单（2026-12-01 快照），用于在实验页展示公开能力对照标尺。"
+    }
+  ],
+  "issue_ledger": {
+    "path": "example_docs/ISSUES.md",
+    "rule": "Reproduce and log here first; keep runner fixes domain-neutral and verify with regression tests before closing.",
+    "items": [
+      {
+        "id": "ISS-001",
+        "date": "2026-11-15",
+        "subsystem": "Prefix serializer (`atlaskv/prefix.py`)",
+        "symptom": "Dynamic timestamps inside tool descriptions invalidated KV cache prefixes on every turn",
+        "workaround": "Moved timestamps out of system/tool schema into per-turn user metadata",
+        "transfer_status": "Fixed in upstream runner (`v0.4.1`)",
+        "status": "fixed",
+        "title": "Dynamic timestamps broke KV prefix caching",
+        "has_detail": true,
+        "source": "table",
+        "line": 11,
+        "detail_line": 20,
+        "notes": {
+          "date_context": "2026-11-15, `foundation_prefix_v1_20261118` pilot diagnostics",
+          "observed": "Cache hit rate dropped to 12% whenever system prompt metadata included wall-clock timestamps.",
+          "expected": "Static L0 prefix and tool schemas remain byte-identical across turns.",
+          "workaround": "Strip volatile timestamps from system headers; append turn metadata only to the latest message.",
+          "candidate_transfer": "`runner/prefix_guard.py` (prefix hash assertion).",
+          "resolution": "Fixed in `v0.4.1`; verified `prefix_breaks = 0` on static prefix configurations.",
+          "remaining": null
+        },
+        "extra_notes": []
+      },
+      {
+        "id": "ISS-002",
+        "date": "2026-11-19",
+        "subsystem": "Segment tracker (`atlaskv/restarted.py`)",
+        "symptom": "Context reset in `restarted_single` reset global `step_index` to 0 and collided with prior segment telemetry",
+        "workaround": "Scoped `step_index` monotonically across segments with explicit `segment_id`",
+        "transfer_status": "Implemented & verified locally",
+        "status": "local_fix",
+        "title": "Segment step indexing collision on `restarted_single`",
+        "has_detail": true,
+        "source": "table",
+        "line": 12,
+        "detail_line": 29,
+        "notes": {
+          "date_context": "2026-11-19, `restarted_single` multi-segment prototype test",
+          "observed": "Segment 2 overwrote Segment 1 records in trajectory JSONL because `step_index` restarted at `0`.",
+          "expected": "Global monotonic `step_index` paired with per-segment `segment_id`.",
+          "workaround": "Rebase `step_index` using checkpoint counter on restart.",
+          "candidate_transfer": "`runner/trajectory_writer.py`.",
+          "resolution": null,
+          "remaining": null
+        },
+        "extra_notes": []
+      },
+      {
+        "id": "ISS-003",
+        "date": "2026-11-22",
+        "subsystem": "Ledger writer (`atlaskv/memory.py`)",
+        "symptom": "Unverified worker hypotheses were written directly to `ExperimentLedger`, poisoning subsequent restarts",
+        "workaround": "Added three-state verifier provenance gate (`confirmed` / `false_positive` / `inconclusive`)",
+        "transfer_status": "Fixed in upstream runner (`v0.4.2`)",
+        "status": "fixed",
+        "title": "Unverified worker writes poisoned `ExperimentLedger`",
+        "has_detail": true,
+        "source": "table",
+        "line": 13,
+        "detail_line": 37,
+        "notes": {
+          "date_context": "2026-11-22, `planner_verifier` ablation dry run",
+          "observed": "A worker recorded a false speedup before running full validation; subsequent restarts trusted the entry.",
+          "expected": "Only verified entries (`confirmed`) with an evidence digest enter the accepted ledger.",
+          "workaround": "Block direct worker writes; require verifier signature.",
+          "candidate_transfer": "`runner/ledger_gate.py`.",
+          "resolution": "Fixed in `v0.4.2` with provenance metadata (`writer_id`, `verdict_status`, `evidence_ref`).",
+          "remaining": null
+        },
+        "extra_notes": []
+      },
+      {
+        "id": "ISS-004",
+        "date": "2026-11-25",
+        "subsystem": "Token accounting (`atlaskv/telemetry.py`)",
+        "symptom": "Cached-read tokens were omitted from cost summary, skewing `chunked_kv_reuse` comparisons",
+        "workaround": "Emitted dual raw + cache-weighted token fields per call",
+        "transfer_status": "Implemented & verified locally",
+        "status": "local_fix",
+        "title": "Missing cached-read token breakdown in telemetry",
+        "has_detail": true,
+        "source": "table",
+        "line": 14,
+        "detail_line": 46,
+        "notes": {
+          "date_context": "2026-11-25, dual-budget accounting review",
+          "observed": "Gateway usage summary only logged `prompt_tokens` without separating `cached_tokens`.",
+          "expected": "Separate `cached_tokens`, `uncached_tokens`, and `completion_tokens` for cache-weighted pricing.",
+          "workaround": "Parse provider-specific `prompt_tokens_details.cached_tokens` in client adapter.",
+          "candidate_transfer": "`runner/metering_adapter.py`.",
+          "resolution": null,
+          "remaining": null
+        },
+        "extra_notes": []
+      },
+      {
+        "id": "ISS-005",
+        "date": "2026-11-28",
+        "subsystem": "Workspace staging (`atlaskv/sandbox.py`)",
+        "symptom": "Concurrent workers shared `/tmp/work` lockfile and intermittently overwrote staged patches",
+        "workaround": "Per-rollout `mkdtemp` staging copy promoted atomically under `EvalLock`",
+        "transfer_status": "Logged (open)",
+        "status": "open",
+        "title": "Staging directory race under parallel worker rollouts",
+        "has_detail": true,
+        "source": "table",
+        "line": 15,
+        "detail_line": 54,
+        "notes": {
+          "date_context": "2026-11-28, parallel `planner_verifier` stress test (`concurrency=4`)",
+          "observed": "Two workers occasionally collided on the shared temp build directory.",
+          "expected": "Fully isolated staging directories per worker rollout.",
+          "workaround": "Allocate unique `tempfile.TemporaryDirectory` per worker and serialize promotion via `EvalLock`.",
+          "candidate_transfer": "`runner/sandbox_isolation.py`.",
+          "resolution": null,
+          "remaining": null
+        },
+        "extra_notes": []
+      },
+      {
+        "id": "ISS-006",
+        "date": "2026-12-01",
+        "subsystem": "Budget guard (`atlaskv/budget.py`)",
+        "symptom": "Hard budget errors exited non-zero and dropped slow configurations from pass-rate denominators",
+        "workaround": "Added soft-budget wrap-up margin exiting cleanly with code `0`",
+        "transfer_status": "Logged (open)",
+        "status": "open",
+        "title": "Hard budget cutoff drops slow configurations from denominator",
+        "has_detail": true,
+        "source": "table",
+        "line": 16,
+        "detail_line": 62,
+        "notes": {
+          "date_context": "2026-12-01, Stage 0 evaluation protocol audit",
+          "observed": "Configurations hitting the hard token cap exited with code `1` and were excluded from sweep averages.",
+          "expected": "Soft budget margin triggers graceful wrap-up and exit `0` so all runs remain graded.",
+          "workaround": "`--soft-token-budget` reserves 5% budget for final summary and verification.",
+          "candidate_transfer": "`runner/budget_enforcement.py`.",
+          "resolution": null,
+          "remaining": null
+        },
+        "extra_notes": []
+      }
+    ],
+    "counts": {
+      "total": 6,
+      "fixed": 2,
+      "local_fix": 2,
+      "open": 2
+    },
+    "missing_details": [],
+    "missing_rows": []
+  },
+  "ideas": [
+    {
+      "id": "IDEA-001",
+      "title": "验证分块代码 KV 复用相对静态 L0 前缀的边际增益拐点",
+      "phase": "Stage 0",
+      "track": "active",
+      "priority": "P0",
+      "status": "ready",
+      "proposer": "atlas-team",
+      "updated": "2026-12-01",
+      "tags": [
+        "kv-cache",
+        "chunking",
+        "prefix-reuse"
+      ],
+      "hypothesis": "当工作区只读参考文件超过 20k tokens 时，按 AST/文件块固定顺序拼接可比纯静态 L0 再降 35% 的未命中输入 token。",
+      "design_sketch": [
+        "对比 `c0-kv-default` (`chunked_kv_reuse`) 与 `c2-cache-static` (`static_prefix`)。",
+        "观测指标：`uncached_tokens`、中位 TTFT 与综合通过率。"
+      ],
+      "open_questions": [
+        "文件更新频率较高时，分块重排阈值设在多少轮最合适？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-12-01",
+          "note": "Stage 0 模拟验证已就绪，待 Gate 确认后进入小规模 Canary 测量。"
+        }
+      ]
+    },
+    {
+      "id": "IDEA-002",
+      "title": "三态 `verifier_gate` 误杀率与返工成本监控",
+      "phase": "Stage 0",
+      "track": "active",
+      "priority": "P0",
+      "status": "discussing",
+      "proposer": "atlas-team",
+      "updated": "2026-12-02",
+      "tags": [
+        "verifier",
+        "anti-gaming",
+        "provenance"
+      ],
+      "hypothesis": "过严的验证门虽然能拦住虚假提速，但也可能把有效优化判为 `inconclusive`，抬高 `rework_token_share`。",
+      "design_sketch": [
+        "在 `c0-kv-default` 与 `c7-stop-explicit` 之间对比真阳性保留率与返工 token 占比。",
+        "记录每次裁判给出的证据摘要长度与耗时。"
+      ],
+      "open_questions": [
+        "连续两次 `inconclusive` 后应升级人工复核还是自动放宽采样方差？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-12-02",
+          "note": "已在 `atlaskv/verifier.py` 增加 `verifier_first_pass_approval_rate` 诊断字段。"
+        }
+      ]
+    },
+    {
+      "id": "IDEA-003",
+      "title": "Token 水位线压缩与固定 12 轮重启的墙钟时间 $T^*$ 对比",
+      "phase": "Stage 1",
+      "track": "active",
+      "priority": "P1",
+      "status": "consensus",
+      "proposer": "atlas-team",
+      "updated": "2026-11-30",
+      "tags": [
+        "compaction",
+        "wall-time",
+        "restarted-single"
+      ],
+      "hypothesis": "75% 窗口水位线压缩比固定 12 轮触发更能适应工具输出长短不一的任务，延迟波动更小。",
+      "design_sketch": [
+        "对比 `c0-kv-default` (`token_watermark`) 与 `c6-trigger-turns` (`fixed_turns`)。"
+      ],
+      "open_questions": [
+        "是否应为超长工具日志设置单次压缩前置截断？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-11-30",
+          "note": "团队已达成共识，作为 Stage 0 核心单轴对比之一保留。"
+        }
+      ]
+    },
+    {
+      "id": "IDEA-004",
+      "title": "隔离临时目录 Staging 锁优化与 0-copy 克隆评估（`ISS-005`）",
+      "phase": "Stage 0",
+      "track": "platform",
+      "priority": "P1",
+      "status": "discussing",
+      "proposer": "atlas-team",
+      "updated": "2026-12-01",
+      "tags": [
+        "sandbox",
+        "isolation",
+        "concurrency"
+      ],
+      "hypothesis": "在大型代码库上用 `git worktree` 或 APFS clonefile 替代整目录 `shutil.copytree` 可把每次并发沙箱初始化从秒级压到毫秒级。",
+      "design_sketch": [
+        "抽象 `WorkspaceIsolation` 协议，在 macOS/Linux 上优先尝试 CoW 克隆，失败回退普通复制。"
+      ],
+      "open_questions": [
+        "Stage 1 容器环境是否稳定支持 overlayfs / worktree 隔离？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-12-01",
+          "note": "先确保 Stage 0 基于 `TemporaryDirectory` 绝对正确，Stage 1 再切 `git worktree`。"
+        }
+      ]
+    },
+    {
+      "id": "IDEA-005",
+      "title": "补充 Pilot 遗留的 0-byte 空文件边界高亮单元测试（`RC-3`）",
+      "phase": "Frozen Foundation",
+      "track": "frozen",
+      "priority": "P2",
+      "status": "backlog",
+      "proposer": "Pilot 复盘",
+      "updated": "2026-11-20",
+      "tags": [
+        "ui",
+        "edge-case",
+        "foundation"
+      ],
+      "hypothesis": "修复空分块索引越界即可消除 `M-10` 边界回归。",
+      "design_sketch": [
+        "在前端预览器渲染空文件时返回 `[0, 0]` 哨兵范围。"
+      ],
+      "open_questions": [
+        "是否需要同步补齐二进制文件只读占位渲染？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-11-20",
+          "note": "随 Pilot 基座冻结归入 backlog，不影响 Stage 0 主线。"
+        }
+      ]
+    },
+    {
+      "id": "IDEA-006",
+      "title": "探索工具输出截断策略对单步检索精确度的影响",
+      "phase": "Frozen Foundation",
+      "track": "frozen",
+      "priority": "P2",
+      "status": "backlog",
+      "proposer": "Pilot 复盘",
+      "updated": "2026-11-19",
+      "tags": [
+        "truncation",
+        "tool-surface"
+      ],
+      "hypothesis": "首尾保留（head+tail）截断比纯头部截断更能保留尾部报错堆栈。",
+      "design_sketch": [
+        "固定 `head_tail` 策略为 16k 字符上限。"
+      ],
+      "open_questions": [
+        "超长堆栈是否需要结构化摘要折叠？"
+      ],
+      "discussions": [
+        {
+          "author": "atlas-team",
+          "date": "2026-11-19",
+          "note": "已在默认配置中采用 `head_tail` 截断，子消融暂缓。"
+        }
+      ]
+    }
+  ],
+  "weekly": {
+    "weeks": [
+      {
+        "id": "2026-W49",
+        "kind": "pivot",
+        "milestone": "Stage 0 · Kernel Scheduling",
+        "date": "2026-12-02",
+        "week_start": "2026-11-26",
+        "week_end": "2026-12-02",
+        "title": "AtlasKV Stage 0 矩阵定稿：引入重启基线对照、三态验证门与双口径计量",
+        "presenter": "atlas-team",
+        "headline": "完成 Pilot 基座冻结与 Stage 0 核心调度器打磨：新增 `restarted_single` 对照将实验矩阵定稿为 9 组配置，打通三态 `verifier_gate` 溯源拦截（`ISS-003`）与双口径成本遥测（`ISS-004`），并完成外部基准锚点对照。",
+        "kpis": [
+          {
+            "id": "stage0-cells",
+            "label": "Stage 0 计划配置",
+            "value": "5 轴 / 9 cells",
+            "detail": "7 组 OAT 主效应 + 2 组重启配对对照",
+            "tone": "positive"
+          },
+          {
+            "id": "cache-hit",
+            "label": "静态前缀缓存命中",
+            "value": "96.4%–98.5%",
+            "detail": "修复 `ISS-001` 后实现 `prefix_breaks = 0`",
+            "tone": "positive"
+          },
+          {
+            "id": "anchor-cost",
+            "label": "外部锚点花费",
+            "value": "$42",
+            "detail": "`Atlas-Anchor-32B` 跑完 6 题仅 $7/题，榜首 $528",
+            "tone": "neutral"
+          },
+          {
+            "id": "issues-fixed",
+            "label": "问题台账进度",
+            "value": "4/6 已解或本地修",
+            "detail": "2 fixed / 2 local_fix / 2 open (`ISS-005`, `ISS-006`)",
+            "tone": "positive"
+          },
+          {
+            "id": "tasks-ready",
+            "label": "清单完成度",
+            "value": "11 / 13",
+            "detail": "剩余 2 项均为 Pre-Live Gate 拍板项",
+            "tone": "neutral"
+          },
+          {
+            "id": "gpu-needed",
+            "label": "Stage 0 硬件需求",
+            "value": "0 GPU",
+            "detail": "本地 CPU 模拟先验证契约与防作弊",
+            "tone": "positive"
+          }
+        ],
+        "completed_this_week": [
+          {
+            "title": "Stage 0 因子空间与 9-Cell 矩阵定稿",
+            "category": "experiment",
+            "date": "2026-11-28",
+            "detail": "建立 `example_docs/factor_space_active.json`（5 轴全因子 72），并把 `restarted_single` 正式纳入对照基线（`c5`, `c8`）。",
+            "refs": [
+              "example_docs/factor_space_active.json",
+              "ADR-005"
+            ]
+          },
+          {
+            "title": "上线三态验证门与溯源签名（`ISS-003`）",
+            "category": "architecture",
+            "date": "2026-11-29",
+            "detail": "所有进入 `ExperimentLedger` 的结论必须经过隔离裁判给出 `confirmed` 裁决及证据哈希。",
+            "refs": [
+              "example_docs/ISSUES.md",
+              "ADR-006"
+            ]
+          },
+          {
+            "title": "补齐原始 + 缓存加权双口径遥测（`ISS-004`）",
+            "category": "telemetry",
+            "date": "2026-11-30",
+            "detail": "适配器拆分输出 `cached_tokens`、`uncached_tokens` 与等效加权美元成本，避免成本结论失真。",
+            "refs": [
+              "example_docs/ISSUES.md",
+              "ADR-007"
+            ]
+          },
+          {
+            "title": "对齐外部公开基准能力锚点",
+            "category": "benchmark",
+            "date": "2026-12-01",
+            "detail": "录入 `LongHorizon-Agent Bench` 5 个参考模型与 6 题硬件需求，确认 1–2 卡可覆盖半数任务。",
+            "refs": [
+              "example_docs/PLAN.md",
+              "https://example.com/longhorizon-bench/leaderboard"
+            ]
+          }
+        ],
+        "experiment_spotlight_batch_id": "foundation_prefix_v1_20261118",
+        "spotlight_sweep_id": "atlaskv_stage0",
+        "spotlight_anchor_ids": [
+          "atlas-anchor-32b-cli",
+          "nova-pro-v2-planner",
+          "apex-coder-70b-single",
+          "flash-lite-32b-openloop",
+          "orbit-mini-14b-restarted"
+        ],
+        "spotlight_notes": [
+          "严格区分三类数据：Stage 0 的 9 组配置为待跑计划；外部榜单为公开参考；Pilot 批次为冻结历史基线（`n=1`）。",
+          "外部榜单显示 `Orbit-Mini-14B` 仅靠重启机制便拿到 24.65 分，验证了设置 `restarted_single` 基线的必要性。"
+        ],
+        "top_findings": [
+          {
+            "id": "W49-F1",
+            "title": "静态 L0 前缀决定长程实验的经济可行性",
+            "evidence": "Pilot 实测移除动态时间戳后，缓存命中率从 18.2% 提升至 96.4%–98.5%，`prefix_breaks` 归零。",
+            "implication": "后续所有机制实验必须把 L0 静态对齐作为硬性测试门禁（`CHK-01`）。",
+            "strategies": [
+              "cfg1-raw-loop",
+              "cfg2-static-l0",
+              "cfg3-chunked-kv"
+            ],
+            "idea_refs": [
+              "IDEA-001"
+            ],
+            "tone": "positive"
+          },
+          {
+            "id": "W49-F2",
+            "title": "必须区分「清理旧上下文」和「跨步结构化记忆」",
+            "evidence": "外部参考 `Orbit-Mini-14B (Restarted-CLI)` 花费 $78 即取得 #8 排名，说明定期清窗口本身已有可观收益。",
+            "implication": "Stage 0 新增 `c5-restarted-single` 与 `c8-restarted-sliding` 配对对照，精准拆分各自贡献。",
+            "strategies": [],
+            "idea_refs": [
+              "IDEA-003"
+            ],
+            "tone": "neutral"
+          },
+          {
+            "id": "W49-F3",
+            "title": "未门控的记忆写入会放大幻觉风险",
+            "evidence": "Pilot 中 `cfg1`/`cfg2`/`cfg4` 均在 `M-04` 出现未证实结论提前写入账本的情况。",
+            "implication": "只有三态裁判 `confirmed` 条目才能落盘到 `ExperimentLedger`（ADR-006）。",
+            "strategies": [
+              "cfg4-ledger-hook"
+            ],
+            "idea_refs": [
+              "IDEA-002"
+            ],
+            "tone": "warning"
+          }
+        ],
+        "decisions_and_transfers": [
+          {
+            "kind": "decision",
+            "ref": "ADR-005",
+            "title": "引入 `restarted_single` 公平对照",
+            "status": "active",
+            "note": "剥离上下文清理红利与调度分工收益。"
+          },
+          {
+            "kind": "decision",
+            "ref": "ADR-006",
+            "title": "三态独立验证门禁与账本溯源",
+            "status": "accepted",
+            "note": "阻断未验证结论跨段污染。"
+          },
+          {
+            "kind": "transfer",
+            "ref": "ISS-005",
+            "title": "并行沙箱独立目录 Staging 隔离",
+            "status": "open",
+            "note": "待完成压力测试后关闭。"
+          },
+          {
+            "kind": "transfer",
+            "ref": "ISS-006",
+            "title": "Soft-Budget 5% 余量优雅收尾",
+            "status": "open",
+            "note": "确保不丢失慢速配置分母。"
+          }
+        ],
+        "blockers_and_risks": [
+          {
+            "title": "并行沙箱压力测试与软预算边界仍待收敛",
+            "severity": "medium",
+            "detail": "`ISS-005` 与 `ISS-006` 尚处于开放验证阶段，需在离线 E2E 套件中全部跑绿。",
+            "mitigation": "本周优先补齐 `CHK-05` 与 `CHK-06` 自动化回归。",
+            "owner": "atlas-team"
+          },
+          {
+            "title": "Stage 1 GPU 队列配额尚未最终排期",
+            "severity": "medium",
+            "detail": "真实训练/系统任务需要 1–2× A100/H100 节点。",
+            "mitigation": "维持 CPU-First 节奏，先锁死所有契约与遥测口径。",
+            "owner": "atlas-team"
+          }
+        ],
+        "discussion_topics": [
+          {
+            "title": "Stage 0 `restarted_single` 重启触发阈值选定",
+            "question": "在真实长程任务中，按固定 12 轮重启还是按 75% 上下文水位线重启作为主对照？",
+            "options": [
+              "以 75% token 水位线为主对照（与 `c0` 对齐，推荐）",
+              "固定 12 轮重启，保证段数完全一致"
+            ],
+            "idea_refs": [
+              "IDEA-003"
+            ],
+            "needs_owner_decision": true
+          },
+          {
+            "title": "Stage 1 首批 Canary 任务选择",
+            "question": "首批单卡校准优先跑 `kv_compaction` 还是双卡 `storage_wal`？",
+            "options": [
+              "先跑单卡 `kv_compaction` 与 `async_scheduler`，验证成本与稳定性（推荐）",
+              "三题并发一次性校准"
+            ],
+            "idea_refs": [
+              "IDEA-001"
+            ],
+            "needs_owner_decision": true
+          }
+        ],
+        "next_week_plan": [
+          {
+            "title": "跑通 Stage 0 全量 6 项离线验证检查（`CHK-01`–`CHK-06`）",
+            "detail": "在 CPU 模拟运行器下验证 9 组配置遥测、三态门禁与软预算收尾。",
+            "priority": "P0",
+            "owner": "atlas-team",
+            "idea_refs": [
+              "IDEA-001",
+              "IDEA-002"
+            ],
+            "gate": false
+          },
+          {
+            "title": "关闭 `ISS-005` 与 `ISS-006` 并冻结 9-Cell 清单",
+            "detail": "完成并发目录锁回归，提交 Gate 评审批准小规模 Canary 预算。",
+            "priority": "P0",
+            "owner": "atlas-team",
+            "idea_refs": [
+              "IDEA-004"
+            ],
+            "gate": true
+          }
+        ],
+        "speaker_notes": [
+          {
+            "slide_index": 1,
+            "title": "封面：AtlasKV Stage 0 矩阵定稿",
+            "notes": "本周重点汇报三件事：Stage 0 计划矩阵扩展并定稿为 9 组；三态验证门与双口径遥测落地；外部公开基准锚点完成对照。"
+          },
+          {
+            "slide_index": 2,
+            "title": "本周关键推进：基座、门禁与遥测",
+            "notes": "回顾静态 L0 前缀把缓存命中推到 96% 以上，同时修复了重启段间序号碰撞和未验证账本写入问题。"
+          },
+          {
+            "slide_index": 3,
+            "title": "三层证据隔离：9-Cell 计划、外部锚点与 Pilot 归档",
+            "notes": "强调三块数据来源完全不同：上方是待跑计划，左下是他人公开榜单，右下是本地历史 `n=1` Pilot 基线，绝不混画。"
+          },
+          {
+            "slide_index": 4,
+            "title": "本周核心发现与研究启示",
+            "notes": "重点说明为什么一定要加 `restarted_single` 对照：小模型靠清上下文重跑就能拿到不错分数，分工调度必须证明比它更强。"
+          },
+          {
+            "slide_index": 5,
+            "title": "关键决策与工程风险",
+            "notes": "介绍 ADR-005 至 ADR-007 的边界，以及 `ISS-005`、`ISS-006` 两个收尾项。"
+          },
+          {
+            "slide_index": 6,
+            "title": "待拍板议题与下周 P0 计划",
+            "notes": "请团队确认重启触发阈值与 Stage 1 首批单卡校准任务，通过 Gate 后即可申请 Canary 预算。"
+          }
+        ]
+      },
+      {
+        "id": "2026-W48",
+        "kind": "digest",
+        "milestone": "Frozen Foundation",
+        "date": "2026-11-20",
+        "week_start": "2026-11-14",
+        "week_end": "2026-11-20",
+        "title": "Frozen Foundation · Pilot 四配置闭环与 98.5% 缓存命中实证",
+        "presenter": "atlas-team",
+        "headline": "完成 `kv-micro-v1` 四配置基线试跑，实证静态 L0 前缀可将 KV 缓存命中从 18.2% 提升至 98.5%，定位出 `RC-1`–`RC-3` 三项代码级根因，正式冻结基础基座。",
+        "kpis": [
+          {
+            "id": "w48-done",
+            "label": "配置正常完成",
+            "value": "4/4",
+            "detail": "全部正常退出，无基础设施故障",
+            "tone": "positive"
+          },
+          {
+            "id": "w48-cache",
+            "label": "最高缓存命中",
+            "value": "98.50%",
+            "detail": "`cfg3-chunked-kv` 全程 `prefix_breaks = 0`",
+            "tone": "positive"
+          },
+          {
+            "id": "w48-score",
+            "label": "通过项区间",
+            "value": "9–11 / 12",
+            "detail": "定位出 3 项确定性根因",
+            "tone": "neutral"
+          },
+          {
+            "id": "w48-tokens",
+            "label": "输入 Token 降幅",
+            "value": "-43%",
+            "detail": "`cfg3` 相比 `cfg1` 减少 2.08M prompt tokens",
+            "tone": "positive"
+          },
+          {
+            "id": "w48-rc",
+            "label": "失分根因收敛",
+            "value": "3 项",
+            "detail": "时间戳失效、无门禁账本、空边界渲染",
+            "tone": "neutral"
+          },
+          {
+            "id": "w48-adrs",
+            "label": "沉淀 ADR",
+            "value": "4 条",
+            "detail": "ADR-001 至 ADR-004 归档",
+            "tone": "neutral"
+          }
+        ],
+        "completed_this_week": [
+          {
+            "title": "跑通 `foundation_prefix_v1` 四组配置",
+            "category": "experiment",
+            "date": "2026-11-18",
+            "detail": "在 `kv-micro-v1` 上完成 4 组配置 248 次调用，验证遥测链路与静态报告生成。",
+            "refs": [
+              "example_docs/factor_space_baseline.json",
+              "ADR-004"
+            ]
+          },
+          {
+            "title": "修复工具描述挥发性时间戳问题（`ISS-001`）",
+            "category": "engineering",
+            "date": "2026-11-15",
+            "detail": "将易变时间戳移出系统前缀，缓存命中率由 18.2% 稳定至 96.4% 以上。",
+            "refs": [
+              "example_docs/ISSUES.md",
+              "ADR-002"
+            ]
+          }
+        ],
+        "experiment_spotlight_batch_id": "foundation_prefix_v1_20261118",
+        "spotlight_notes": [
+          "四组配置均为 `n=1` 探索基线，仅用来验证基础设施稳定性与缓存对齐效果。"
+        ],
+        "top_findings": [
+          {
+            "id": "W48-F1",
+            "title": "移除系统前缀时间戳直接消除 41 次缓存断裂",
+            "evidence": "`cfg2-static-l0` 与 `cfg3-chunked-kv` 全程 `prefix_breaks = 0`，TTFT 中位数降低一半以上。",
+            "implication": "静态 L0 契约固定为后续所有实验的默认前置条件。",
+            "strategies": [
+              "cfg1-raw-loop",
+              "cfg2-static-l0"
+            ],
+            "idea_refs": [
+              "IDEA-001"
+            ],
+            "tone": "positive"
+          },
+          {
+            "id": "W48-F2",
+            "title": "缺少独立验证门禁会导致账本污染",
+            "evidence": "`M-04` 校验显示执行体直接写账本容易遗漏隐藏回归用例。",
+            "implication": "Stage 0 必须上线独立三态验证门禁。",
+            "strategies": [
+              "cfg4-ledger-hook"
+            ],
+            "idea_refs": [
+              "IDEA-002"
+            ],
+            "tone": "warning"
+          }
+        ],
+        "decisions_and_transfers": [
+          {
+            "kind": "decision",
+            "ref": "ADR-002",
+            "title": "冻结静态 L0 系统内核",
+            "status": "accepted",
+            "note": "保障跨轮前缀一致性。"
+          },
+          {
+            "kind": "transfer",
+            "ref": "ISS-001",
+            "title": "剔除系统头部易变时间戳",
+            "status": "fixed",
+            "note": "已在基础运行器落地。"
+          }
+        ],
+        "blockers_and_risks": [
+          {
+            "title": "Pilot 微基准接近饱和，缺少跨步长程信号",
+            "severity": "medium",
+            "detail": "12 项微基准测试难以区分长期记忆策略的真实差距。",
+            "mitigation": "冻结 Pilot 基座并转向 Stage 0 长程调度矩阵。",
+            "owner": "atlas-team"
+          }
+        ],
+        "discussion_topics": [
+          {
+            "title": "Pilot 冻结与 Stage 0 转向确认",
+            "question": "是否停止在单步微基准上做重复 sweep，直接转向跨步记忆与验证门消融？",
+            "options": [
+              "冻结 Pilot 基座，聚焦 Stage 0（推荐）",
+              "在微基准上补跑 3 轮重复"
+            ],
+            "idea_refs": [
+              "IDEA-005"
+            ],
+            "needs_owner_decision": true
+          }
+        ],
+        "next_week_plan": [
+          {
+            "title": "起草 Stage 0 五轴因子空间与重启对照设计",
+            "detail": "引入 `restarted_single` 与三态 `verifier_gate` 架构。",
+            "priority": "P0",
+            "owner": "atlas-team",
+            "idea_refs": [
+              "IDEA-002",
+              "IDEA-003"
+            ],
+            "gate": false
+          }
+        ],
+        "speaker_notes": [
+          {
+            "slide_index": 1,
+            "title": "封面：Pilot 基座与缓存实证",
+            "notes": "介绍首轮 4 组配置成功跑通，静态前缀将缓存命中提升至 98.5%。"
+          },
+          {
+            "slide_index": 2,
+            "title": "本周完成：基座验证与前缀修复",
+            "notes": "回顾移除系统时间戳后 `prefix_breaks` 归零。"
+          },
+          {
+            "slide_index": 3,
+            "title": "实验聚焦：Pilot 4 配置结果",
+            "notes": "展示 Pareto 前沿与耗时拆解图，强调 `n=1` 仅作基线定标。"
+          },
+          {
+            "slide_index": 4,
+            "title": "核心发现：静态前缀与验证解耦",
+            "notes": "解释为什么下一步必须建立独立验证门与重启对照。"
+          },
+          {
+            "slide_index": 5,
+            "title": "决策归档与风险边界",
+            "notes": "总结 ADR-001 至 ADR-004 冻结规范。"
+          },
+          {
+            "slide_index": 6,
+            "title": "议题与下周切换至 Stage 0",
+            "notes": "提请确认冻结 Pilot，全面进入 Stage 0 调度与门禁研发。"
+          }
+        ]
+      }
+    ],
+    "latest_week_id": "2026-W49"
+  },
+  "stats": {
+    "tasks": {
+      "completed": 11,
+      "open": 2,
+      "total": 13,
+      "progress_pct": 84.6,
+      "sections": 4,
+      "open_gate_items": 2
+    },
+    "issues": {
+      "total": 6,
+      "fixed": 2,
+      "local_fix": 2,
+      "open": 2
+    },
+    "decisions": {
+      "total": 8,
+      "by_status": {
+        "accepted": 6,
+        "active": 2
+      },
+      "by_category": {
+        "architecture": 2,
+        "prompt": 1,
+        "experiment-design": 1,
+        "evaluation": 1,
+        "research-direction": 1,
+        "telemetry": 1,
+        "security-ops": 1
+      },
+      "by_milestone": {
+        "Frozen Foundation": 4,
+        "Stage 0 · Kernel Scheduling": 4
+      }
+    },
+    "ideas": {
+      "total": 6,
+      "by_status": {
+        "ready": 1,
+        "discussing": 2,
+        "consensus": 1,
+        "backlog": 2
+      },
+      "by_priority": {
+        "P0": 2,
+        "P1": 2,
+        "P2": 2
+      },
+      "by_phase": {
+        "Stage 0": 3,
+        "Stage 1": 1,
+        "Frozen Foundation": 2
+      },
+      "by_track": {
+        "active": 3,
+        "platform": 1,
+        "frozen": 2
+      },
+      "open_p0": 2
+    },
+    "experiments": {
+      "batches": 1,
+      "strategies": 4,
+      "matrix_items": 12,
+      "best_score": 0.92,
+      "best_strategies": [
+        "cfg2-static-l0",
+        "cfg3-chunked-kv"
+      ],
+      "latest_batch_id": "foundation_prefix_v1_20261118",
+      "archived_batches": 1,
+      "external_anchors": 5,
+      "planned_sweeps": 1,
+      "planned_cells": 9
+    },
+    "docs": {
+      "total": 6,
+      "existing": 6,
+      "missing": 0,
+      "total_lines": 525,
+      "total_chars": 32036,
+      "external_links": 2
+    },
+    "factor_space": {
+      "axes": 4,
+      "full_factorial_cells": 48,
+      "oat_cells": 8
+    },
+    "factor_spaces": {
+      "total": 2,
+      "names": [
+        "atlaskv_stage0",
+        "foundation_prefix_v1"
+      ],
+      "active": [
+        "atlaskv_stage0"
+      ]
+    },
+    "weekly": {
+      "weeks": 2,
+      "latest_week_id": "2026-W49"
+    },
+    "roadmap": {
+      "phases": 4,
+      "active_phase_ids": [
+        "stage-0"
+      ]
+    }
+  }
+}

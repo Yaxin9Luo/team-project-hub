@@ -1,0 +1,136 @@
+# AtlasKV 关键架构与方法学决策台账（ADR）
+
+schema_version: 2
+
+decisions:
+  - id: "ADR-001"
+    title: "采用零第三方依赖的纯 Python 标准库调度核心（`atlaskv/`）"
+    date: "2026-11-12"
+    status: "accepted"
+    milestone: "Frozen Foundation"
+    category: "architecture"
+    owner: "atlas-team"
+    context: "多数研究原型直接封装重量级商用 Agent SDK，导致无法精确定位是哪一层提示词或工具序列化破坏了 KV 缓存前缀。"
+    decision: "调度核心仅使用 Python 标准库，所有因子开关从构建配置读取，确保每条发往模型的消息字节都可审计、可复现。"
+    rationale: "消除不透明抽象层后，实验差异可以严格归因到因子水平而非依赖库更新。"
+    consequences:
+      - "新增实验机制必须作为显式因子水平接入，禁止私下修改默认循环。"
+      - "运行器可无痛迁移至任意离线评测容器与集群节点。"
+    references:
+      - "example_docs/VISION.md"
+      - "example_docs/harness_descriptor.json"
+
+  - id: "ADR-002"
+    title: "冻结静态 L0 系统内核，剥离动态时间戳以保住 96%+ KV 缓存命中（`ISS-001`）"
+    date: "2026-11-15"
+    status: "accepted"
+    milestone: "Frozen Foundation"
+    category: "prompt"
+    owner: "atlas-team"
+    context: "早期试跑中，系统提示末尾附带的当前时间与工作区文件计数每轮变化，导致前缀缓存命中率暴跌至 12%。"
+    decision: "L0 系统指令与工具 schema 全程保持逐字节不变；时间、步数等易变状态仅追加在最新一轮 `user` 消息尾部。"
+    rationale: "前缀缓存只对完全一致的 token 前缀生效，保持前段静态可把长程推理输入成本降低约 5 倍。"
+    consequences:
+      - "所有基线与消融配置共享同一份 L0 内核哈希。"
+      - "新增工具或提示词必须通过前缀字节对齐单测。"
+    references:
+      - "example_docs/ISSUES.md"
+      - "example_docs/factor_space_baseline.json"
+
+  - id: "ADR-003"
+    title: "采用无约束正交因子空间，避免无法识别的对比（not_identifiable）"
+    date: "2026-11-18"
+    status: "accepted"
+    milestone: "Frozen Foundation"
+    category: "experiment-design"
+    owner: "atlas-team"
+    context: "当因子空间用硬约束禁用部分组合时，单轴对照表往往落入缺失格子导致统计不可识别。"
+    decision: "将互斥行为合并进同一正交轴的多水平中，保持所有因子空间无约束（`constraints: []`）。"
+    rationale: "任意一对配置对比都能在实验空间中合法实例化，降低后期统计分析复杂度。"
+    consequences:
+      - "单配置拓扑下无效的机制轴在看板中被明确标灰为 `inert`，但仍保持正交配置合法。"
+    references:
+      - "example_docs/factor_space_baseline.json"
+      - "example_docs/factor_space_active.json"
+
+  - id: "ADR-004"
+    title: "冻结 Pilot 4 配置基线作为历史参照，不在 `n=1` 上宣布策略胜负"
+    date: "2026-11-20"
+    status: "accepted"
+    milestone: "Frozen Foundation"
+    category: "evaluation"
+    owner: "atlas-team"
+    context: "Pilot 批次在微基准上每组仅跑 1 次（score 0.75–0.92），单次随机波动足以覆盖组间差距。"
+    decision: "将该批次标记为 `lifecycle: archive`，仅用于验证静态前缀稳定性与定位工程缺陷，不作机制因果排序。"
+    rationale: "严守统计纪律，防止在低重复次数上过度解读。"
+    consequences:
+      - "看板中将 Pilot 批次默认折叠在 Section 3 归档区并附带高优先级 caveat。"
+    references:
+      - "example_docs/VISION.md"
+
+  - id: "ADR-005"
+    title: "Stage 0 强制纳入 `restarted_single` 对照基线，剥离清上下文红利"
+    date: "2026-11-26"
+    status: "active"
+    milestone: "Stage 0 · Kernel Scheduling"
+    category: "research-direction"
+    owner: "atlas-team"
+    context: "多步协作或分段执行之所以看起来更强，往往仅仅因为子任务拥有更干净的短上下文，而不是分工本身。"
+    decision: "在 `execution_topology` 中显式引入 `restarted_single` 水平：单 Agent 定期重置上下文并读取磁盘账本继续迭代。"
+    rationale: "只有当 `planner_verifier` 清晰打赢 `restarted_single` 与 `single_loop`，才能宣称调度与分工机制有效。"
+    consequences:
+      - "Stage 0 计划矩阵固定纳入 `c5-restarted-single` 与 `c8-restarted-sliding` 两条对照。"
+      - "修复跨段重启的 `step_index` 单调递增对齐（`ISS-002`）。"
+    references:
+      - "example_docs/PLAN.md"
+      - "example_docs/ISSUES.md"
+      - "example_docs/factor_space_active.json"
+
+  - id: "ADR-006"
+    title: "上线三态独立验证门禁（`confirmed / false_positive / inconclusive`）与账本溯源"
+    date: "2026-11-28"
+    status: "accepted"
+    milestone: "Stage 0 · Kernel Scheduling"
+    category: "architecture"
+    owner: "atlas-team"
+    context: "允许工作流直接把自测结果写入持久账本时，一次误报会污染后续所有重启轮次（`ISS-003`）。"
+    decision: "`ExperimentLedger` 只接受携带独立验证者 `confirmed` 签名与证据摘要的写入。"
+    rationale: "通过溯源门控把错误经验隔离在当次沙箱内，避免跨段传播。"
+    consequences:
+      - "账本写入条目必须附带 `writer_id`、`verdict_status` 与 `evidence_ref`。"
+    references:
+      - "example_docs/PLAN.md"
+      - "example_docs/ISSUES.md"
+
+  - id: "ADR-007"
+    title: "强制实行「原始 Token + 缓存加权成本」双口径与 Quality-vs-Wall-Time 报告"
+    date: "2026-11-30"
+    status: "active"
+    milestone: "Stage 0 · Kernel Scheduling"
+    category: "telemetry"
+    owner: "atlas-team"
+    context: "不同后端的缓存读取折扣差异很大（0.1× 至 0.5×），单一汇总数字会掩盖真实延迟与费用权衡（`ISS-004`）。"
+    decision: "所有实验统一输出原始总 token、缓存加权等效美元花费以及质量随墙钟时间曲线（标注拐点 $T^*$）。"
+    rationale: "确保读表时既能评估算力吞吐极限，也能看清实际 API 账单。"
+    consequences:
+      - "遥测适配器必须拆分记录 `cached_tokens`、`uncached_tokens` 与 `completion_tokens`。"
+    references:
+      - "example_docs/PLAN.md"
+      - "example_docs/ISSUES.md"
+
+  - id: "ADR-008"
+    title: "Soft-Budget 优雅收尾与独立临时目录 Staging 隔离（`ISS-005`, `ISS-006`）"
+    date: "2026-12-01"
+    status: "accepted"
+    milestone: "Stage 0 · Kernel Scheduling"
+    category: "security-ops"
+    owner: "atlas-team"
+    context: "硬预算熔断直接返回非零退出码会把较慢的策略剔除出通过率分母；共享临时目录会导致并发写冲突。"
+    decision: "保留 5% 预算余量触发收尾并正常 exit 0；所有并行尝试都在独立 `TemporaryDirectory` 中进行，通过序列化锁合入主工作区。"
+    rationale: "保证分母完整无偏，且并行工作流之间零文件系统竞争。"
+    consequences:
+      - "任何配置出现硬熔断均视为设计异常，优先排查预算余量配置。"
+    references:
+      - "example_docs/PLAN.md"
+      - "example_docs/ISSUES.md"
+      - "TASKS.md"

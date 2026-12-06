@@ -1,0 +1,49 @@
+{
+  "format_version": 2,
+  "harness_id": "atlas-kv-runner",
+  "tier": "trajectory",
+  "executables": ["python3"],
+  "argv": ["<exe:python3>", "-I", "<bundle>/runner.py"],
+  "prompt": "stdin",
+  "model_api": "openai-chat-completions",
+  "providers": ["openai-compatible"],
+  "reasoning_efforts": {
+    "default": [],
+    "low": ["--effort", "low"],
+    "medium": ["--effort", "medium"],
+    "high": ["--effort", "high"]
+  },
+  "required_bundle_files": [
+    "runner.py",
+    "system_kernel.md",
+    "atlaskv/__init__.py",
+    "atlaskv/prefix.py",
+    "atlaskv/memory.py",
+    "atlaskv/verifier.py"
+  ],
+  "trajectory": {
+    "source": "file",
+    "format": "openai-chat",
+    "telemetry": "file"
+  },
+  "units": [
+    {
+      "glob": "system_kernel.md",
+      "kind": "instructions"
+    }
+  ],
+  "tool_families": {
+    "read_file": "read",
+    "write_file": "write",
+    "edit_file": "edit",
+    "search_files": "search",
+    "ledger_read": "memory",
+    "ledger_append": "memory",
+    "verify_patch": "verifier",
+    "finish": "control"
+  },
+  "sandbox": {
+    "agent_tools": true,
+    "loopback_listener_port": null
+  }
+}

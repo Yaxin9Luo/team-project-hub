@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "name": "foundation_prefix_v1",
+  "axes": [
+    {
+      "name": "prefix_pinning",
+      "levels": ["off", "static_l0"],
+      "default": "static_l0",
+      "description": "Whether L0 system prompt and tool schemas are pinned identically across all turns."
+    },
+    {
+      "name": "parallel_tools",
+      "levels": [false, true],
+      "default": false,
+      "description": "Whether multiple tool calls in a single assistant turn execute serially or restrict to one call."
+    },
+    {
+      "name": "stop_contract",
+      "levels": ["implicit_stop", "explicit_finish", "verifier_hook"],
+      "default": "explicit_finish",
+      "description": "How a single-loop rollout terminates."
+    },
+    {
+      "name": "tool_surface",
+      "levels": ["shell_only", "structured_edit", "structured_guided", "whole_file"],
+      "default": "structured_edit",
+      "description": "File editing tool surface exposed to the agent."
+    }
+  ],
+  "constraints": []
+}
